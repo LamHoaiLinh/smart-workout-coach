@@ -1,3 +1,4 @@
+import { muscles } from "./Studio";
 import { useState } from "react";
 import {
   current,
@@ -67,11 +68,15 @@ export function Stats({
     .filter((k) => fields.some((f) => Number(data[k][f]) > 0))
     .sort()
     .reverse();
+  const indirect: Record<string, number> = {};
   const goal: Record<string, number> = {},
     actual: Record<string, number> = {};
   function tally(e: Entry, planned: boolean) {
-    const g = moves[e.id].group,
-      map = planned ? goal : actual;
+    const [g, ...support] = muscles(e);
+    if (!planned)
+      for (const k of support)
+        indirect[k] = (indirect[k] || 0) + e.sets.filter((x) => +x > 0).length;
+    const map = planned ? goal : actual;
     map[g] =
       (map[g] || 0) +
       (planned ? e.sets.length : e.sets.filter((x) => +x > 0).length);
@@ -100,9 +105,10 @@ export function Stats({
           </button>
         </div>
         <small>
-          Hiệp đã lưu / lịch hiện tại · Mỗi hiệp tính một lần cho nhóm cơ chính.
+          Hiệp đã lưu / lịch hiện tại · Hiệp hỗ trợ tính gần đúng ½ hiệp. Mốc là
+          lịch hiện tại, không cần tập bù.
         </small>
-        {Object.keys({ ...goal, ...actual }).map((g) => (
+        {Object.keys({ ...goal, ...actual, ...indirect }).map((g) => (
           <div key={g} style={{ marginTop: 10 }}>
             <div className="pFlex">
               <b>{g}</b>
@@ -115,6 +121,16 @@ export function Stats({
               max={Math.max(goal[g] || 0, actual[g] || 0, 1)}
               value={actual[g] || 0}
             />
+            <small>
+              Hỗ trợ {indirect[g] || 0} · Ước tính{" "}
+              {(actual[g] || 0) + (indirect[g] || 0) / 2} hiệp quy đổi
+            </small>
+            {goal[g] > 0 && (actual[g] || 0) < goal[g] && (
+              <small>
+                {" "}
+                · Còn {goal[g] - (actual[g] || 0)} hiệp chính theo lịch
+              </small>
+            )}
           </div>
         ))}
       </details>

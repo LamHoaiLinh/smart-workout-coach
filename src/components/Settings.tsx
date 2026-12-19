@@ -1,3 +1,4 @@
+import DataTools from './DataTools'
 import { useState } from 'react'
 import type { AppState,Goal,SecondaryGoal,UserProfile } from '../types'
 import EquipmentPicker from './EquipmentPicker'
@@ -18,7 +19,7 @@ export default function Settings({state,onBackup,onRestore,onReset,onProfile,onR
     <section className="card"><div className="section-title"><div><h3>Dụng cụ</h3><p className="muted">Thay đổi ở đây sẽ tính lại bài tập.</p></div><button className="text-btn" onClick={()=>setEquipmentOpen(!equipmentOpen)}>{equipmentOpen?'Thu gọn':'Chỉnh sửa'}</button></div>{!equipmentOpen?<div className="equipment-summary">{p.equipment.map(k=><span key={k}>{equipmentInfo(k).vi}</span>)}</div>:<EquipmentPicker type={p.trainingType} value={p.equipment} onChange={equipment=>onProfile({...p,equipment},true)}/>}</section>
     <section className="card"><h3>Mục tiêu phụ</h3><div className="goal-chip-grid settings-goals">{secondary.map(x=><button key={x.id} className={p.secondaryGoals.includes(x.id)?'goal-chip selected':'goal-chip'} onClick={()=>toggleGoal(x.id)}><b>{x.name}</b></button>)}</div></section>
     <section className="card"><div className="section-title"><div><h3>Sở thích bài tập</h3><p className="muted">{preferred} bài ưu tiên · {avoided} bài không hợp</p></div>{preferred+avoided>0&&<button className="text-btn" onClick={()=>onProfile({...p,exercisePreferences:{}},true)}>Xoá lựa chọn</button>}</div><p className="muted">Chỉnh từng bài trong tab Thư viện.</p></section>
-    <section className="card"><h3>Sao lưu</h3><button className="btn secondary full" onClick={onBackup}>Xuất Backup JSON</button><label className="btn secondary full file-btn">Nhập Backup 1.0<input type="file" accept="application/json" onChange={e=>e.target.files?.[0]&&onRestore(e.target.files[0])}/></label></section>
+    <DataTools s={state} backup={onBackup} restore={onRestore}/>
     {state.demoMode&&<button className="btn secondary full" onClick={onExitDemo}>Thoát Demo và tạo hồ sơ thật</button>}<button className="btn danger-btn full" onClick={onReset}>Xoá toàn bộ dữ liệu trên thiết bị này</button>
   </main>
 }

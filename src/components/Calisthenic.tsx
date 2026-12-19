@@ -1,3 +1,16 @@
+import { reminder } from "./DataTools";
+import {
+  Wheel,
+  Rest,
+  Goals,
+  Rain,
+  Insights,
+  Elapsed,
+  enable,
+  bell,
+  useScreen,
+  type Plus,
+} from "./Studio";
 import { Gear, Stats } from "./ParkStats";
 import { Technique, Levels } from "./Technique";
 import { useState, useEffect } from "react";
@@ -38,31 +51,15 @@ function Link({ id }: { id: string }) {
     </a>
   );
 }
-function Timer({ until, stop }: { until: number; stop: () => void }) {
-  const [now, tick] = useState(Date.now);
-  useEffect(() => {
-    const t = setInterval(() => tick(Date.now()), 500);
-    return () => clearInterval(t);
-  }, []);
-  const n = Math.max(0, Math.ceil((until - now) / 1000));
-  return (
-    <div className="pTimer">
-      <b>
-        {n
-          ? "Nghỉ " + Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0")
-          : "Hết giờ nghỉ"}
-      </b>
-      <button onClick={stop}>{n ? "Bỏ qua" : "Đóng"}</button>
-    </div>
-  );
-}
 function Hold({
   entry,
+  quiet,
   goal,
   record,
   clearRest,
 }: {
   entry: Entry;
+  quiet?: boolean;
   goal: number;
   record: (i: number, n: number) => void;
   clearRest: () => void;
@@ -82,6 +79,9 @@ function Hold({
     return () => clearInterval(timer);
   }, [start]);
   const seconds = clockSeconds(bank + (start === null ? 0 : now - start));
+  useEffect(() => {
+    if (start !== null && seconds === goal && !quiet) bell();
+  }, [seconds]);
   function reset() {
     run(null);
     keep(0);
@@ -89,6 +89,7 @@ function Hold({
   function toggle() {
     const t = Date.now();
     if (start === null) {
+      enable();
       clearRest();
       tick(t);
       run(t);
@@ -151,23 +152,54 @@ export default function Calisthenic({
   value?: ParkState;
   save: (p: ParkState) => void;
 }) {
-  const p = value ?? empty(),
+  const p: Plus = value ?? empty(),
     d = p.day,
     h = p.history,
     rows = current(p, d),
     slots = plans[d];
-  const [page, show] = useState(0),
+  const [page, show] = useState(p.rainDraft?.end ? 3 : 0),
     [query, search] = useState(""),
     [group, filter] = useState("");
   const [startLevel, chooseStart] = useState(
     p.initial ?? (p.history.length || Object.keys(p.drafts).length ? 3 : 1),
   );
   const [intro, toggleIntro] = useState(!p.guided);
-  const patch = (a: Partial<ParkState>) => save({ ...p, ...a });
-  const edit = (i: number, e: Entry) =>
-    patch({
-      drafts: { ...p.drafts, [d]: rows.map((r, j) => (i === j ? e : r)) },
-    });
+  const patch = (a: Partial<Plus>) => save({ ...p, ...a });
+  const [pick, wheel] = useState<[number, number] | null>(null);
+  const [fatigue, rate] = useState(0);
+  const focus = p.focus;
+  const active = focus !== undefined;
+  useScreen(active && page === 0);
+  useEffect(() => {
+    if (p.mode === "light" && p.untilLight && p.untilLight <= Date.now())
+      patch({
+        mode: (p as Plus & { prior?: string }).prior ?? "grow",
+        maintain: (p as Plus & { prior?: string }).prior === "keep",
+        untilLight: undefined,
+      });
+  }, [p.untilLight, p.day, page]);
+  function jump(i: number) {
+    patch({ focus: i, began: p.began ?? Date.now() });
+    window.scrollTo(0, 0);
+  }
+  function edit(i: number, e: Entry, record = false) {
+    const next = rows.map((r, j) => (i === j ? e : r));
+    const delta: Partial<Plus> = { drafts: { ...p.drafts, [d]: next } };
+    if (record) {
+      enable();
+      const j = next.findIndex((r, k) => k > i && !completed(r));
+      const dest = j < 0 ? next.findIndex((r) => !completed(r)) : j;
+      if (active && completed(e) && dest >= 0) {
+        delta.focus = dest;
+        window.scrollTo(0, 0);
+      }
+      delta.until =
+        dest < 0
+          ? undefined
+          : Date.now() + target(slots[i], e.id, e.level, d).rest * 1000;
+    }
+    patch(delta);
+  }
   const total = rows.flatMap((x) => x.sets),
     done = total.filter((x) => Number(x) > 0).length;
   const count = rows.filter(completed).length;
@@ -189,89 +221,108 @@ export default function Calisthenic({
     ];
     patch({
       history,
+      focus: undefined,
+      began: undefined,
+      fatigue: [fatigue, ...(p.fatigue ?? [])],
       drafts: { ...p.drafts, [d]: scheduled({ ...p, history }, d) },
       until: undefined,
     });
+    rate(0);
     show(2);
     window.scrollTo(0, 0);
   }
   return (
-    <main className="page park">
+    <main className={"page park " + (p.large ? "big6" : "")}>
       <header>
         <p className="eyebrow">TẬP CÔNG VIÊN</p>
         <h1>Calisthenic</h1>
+        <Update />
       </header>
-      <details
-        className="coachIntro"
-        open={intro}
-        onToggle={(ev) => {
-          toggleIntro(ev.currentTarget.open);
-          if (!ev.currentTarget.open && !p.guided) patch({ guided: true });
-        }}
-      >
-        <summary>Chọn Level phù hợp</summary>
-        <p>
-          <b>1–2</b> · Mới tập hoặc cần trợ lực.
-          <br />
-          <b>3–5</b> · Đã quen động tác cơ bản.
-          <br />
-          <b>6–10</b> · Đã kiểm soát tốt, tăng lực cản hoặc thời gian giữ.
-        </p>
-        <p>
-          Thử một hiệp nhẹ. Nếu chưa đạt mốc dưới hoặc mất tư thế, bấm <b>−</b>.
-          Nếu đạt mốc trên ở mọi hiệp, còn sức 1–2 lần trong hai buổi chính, thử{" "}
-          <b>+</b>. Với bài giữ, dừng trước khi mất tư thế. Không cần mỏi rát
-          mới tập đúng.
-        </p>
-        <label>
-          Cấp khởi điểm cho buổi chưa tập
-          <select
-            value={startLevel}
-            onChange={(ev) => chooseStart(+ev.target.value)}
-          >
-            {Array.from({ length: 10 }, (_, i) => (
-              <option value={i + 1} key={i}>
-                Level {i + 1}
-              </option>
-            ))}
-          </select>
-        </label>
-        <small>
-          Giữ nguyên các buổi đã lưu và bài đã chỉnh. Cấp từng bài được lưu
-          chung giữa các ngày cho cùng động tác. Nếu cấp cũ khác nhau, bắt đầu ở
-          mức thấp hơn.
-        </small>
-        <button
-          className="startLevel"
-          onClick={() => {
-            patch({ initial: startLevel, guided: true });
-            toggleIntro(false);
+      {!active && (
+        <details
+          className="coachIntro"
+          open={intro}
+          onToggle={(ev) => {
+            toggleIntro(ev.currentTarget.open);
+            if (!ev.currentTarget.open && !p.guided) patch({ guided: true });
           }}
         >
-          Áp dụng Level {startLevel}
-        </button>
-      </details>
+          <summary>Chọn Level phù hợp</summary>
+          <p>
+            <b>1–2</b> · Mới tập hoặc cần trợ lực.
+            <br />
+            <b>3–5</b> · Đã quen động tác cơ bản.
+            <br />
+            <b>6–10</b> · Đã kiểm soát tốt, tăng lực cản hoặc thời gian giữ.
+          </p>
+          <p>
+            Thử một hiệp nhẹ. Nếu chưa đạt mốc dưới hoặc mất tư thế, bấm{" "}
+            <b>−</b>. Nếu đạt mốc trên ở mọi hiệp, còn sức 1–2 lần trong hai
+            buổi chính, thử <b>+</b>. Với bài giữ, dừng trước khi mất tư thế.
+            Không cần mỏi rát mới tập đúng.
+          </p>
+          <label>
+            Cấp khởi điểm cho buổi chưa tập
+            <select
+              value={startLevel}
+              onChange={(ev) => chooseStart(+ev.target.value)}
+            >
+              {Array.from({ length: 10 }, (_, i) => (
+                <option value={i + 1} key={i}>
+                  Level {i + 1}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small>
+            Giữ nguyên các buổi đã lưu và bài đã chỉnh. Cấp từng bài được lưu
+            chung giữa các ngày cho cùng động tác. Nếu cấp cũ khác nhau, bắt đầu
+            ở mức thấp hơn.
+          </small>
+          <button
+            className="startLevel"
+            onClick={() => {
+              patch({ initial: startLevel, guided: true });
+              toggleIntro(false);
+            }}
+          >
+            Áp dụng Level {startLevel}
+          </button>
+        </details>
+      )}
       <div className="pTabs">
-        {["Lịch tập", "Thư viện", "Nhật ký"].map((t, i) => (
-          <button key={i} aria-pressed={page === i} onClick={() => show(i)}>
+        {["Lịch tập", "Thư viện", "Nhật ký", "Cardio"].map((t, i) => (
+          <button
+            key={i}
+            aria-pressed={page === i}
+            onClick={() => {
+              show(i);
+            }}
+          >
             {t}
           </button>
         ))}
       </div>
       {page === 0 && (
         <>
-          <div className="pDays">
-            {days.map((t, i) => (
-              <button
-                key={i}
-                aria-pressed={i === d}
-                onClick={() => patch({ day: i })}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-          <Gear rows={rows} />
+          {!active && (
+            <>
+              <div className="pDays">
+                {days.map((t, i) => (
+                  <button
+                    key={i}
+                    aria-pressed={i === d}
+                    onClick={() =>
+                      patch({ day: i, began: undefined, until: undefined })
+                    }
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+              <Gear rows={rows} />
+            </>
+          )}
           <section className="pHero">
             <div className="pFlex">
               <h2>{titles[d]}</h2>
@@ -279,15 +330,51 @@ export default function Calisthenic({
                 {done}/{total.length} hiệp
               </b>
             </div>
+            {active && <Elapsed p={p} rows={rows} />}
             <progress max={total.length} value={done} />
             <small>
-              {p.maintain
-                ? "Duy trì · 2 hiệp mỗi bài, còn sức 2–3 lần"
-                : d === 2
-                  ? "Còn sức 2–3 lần · Giữ tối đa 2 hiệp kéo xà"
-                  : "Còn sức 1–2 lần · Tăng cấp riêng từng bài"}
+              {p.mode === "light"
+                ? "Phục hồi · Còn sức 3–4 lần"
+                : p.mode === "recomp"
+                  ? "Giữ kỹ thuật · Còn sức 2–3 lần"
+                  : p.maintain
+                    ? "Duy trì · 2 hiệp mỗi bài, còn sức 2–3 lần"
+                    : d === 2
+                      ? "Còn sức 2–3 lần · Giữ tối đa 2 hiệp kéo xà"
+                      : "Còn sức 1–2 lần · Tăng cấp riêng từng bài"}
             </small>
           </section>
+          {active ? (
+            <div className="pFlex">
+              <button disabled={!focus} onClick={() => jump(focus! - 1)}>
+                ← Trước
+              </button>
+              <button onClick={() => patch({ focus: undefined })}>
+                Tất cả bài
+              </button>
+              <button
+                disabled={focus === rows.length - 1}
+                onClick={() => jump(focus! + 1)}
+              >
+                Sau →
+              </button>
+            </div>
+          ) : (
+            <button
+              className="go6"
+              onClick={() => {
+                enable();
+                jump(
+                  Math.max(
+                    0,
+                    rows.findIndex((e) => !completed(e)),
+                  ),
+                );
+              }}
+            >
+              {done ? "Tiếp tục" : "Bắt đầu"} từng bài
+            </button>
+          )}
           <div className="pStrip">
             <div className="pFlex" aria-live="polite">
               <b>
@@ -312,9 +399,12 @@ export default function Calisthenic({
                         : ""
                   }
                   onClick={() =>
-                    document
-                      .getElementById("move-" + k)
-                      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                    active
+                      ? jump(k)
+                      : document.getElementById("move-" + k)?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        })
                   }
                 >
                   {completed(row) ? "✓" : k + 1}
@@ -322,46 +412,32 @@ export default function Calisthenic({
               ))}
             </div>
           </div>
-          <section className="card">
-            <div className="pFlex">
-              <b>Mục tiêu</b>
-              <select
-                style={{ width: "auto" }}
-                aria-label="Mục tiêu"
-                value={p.maintain ? "keep" : "grow"}
-                onChange={(v) => patch({ maintain: v.target.value === "keep" })}
-              >
-                <option value="grow">Tăng cơ</option>
-                <option value="keep">Duy trì</option>
-              </select>
-            </div>
-            <small>
-              {p.maintain
-                ? "Giữ tải phù hợp, tắt gợi ý tăng cấp. Bài đã ghi hiệp giữ lịch cũ."
-                : "Ưu tiên ngực trên, vai giữa và xô. Thứ 7 giữ sức cho cả buổi."}
-            </small>
-          </section>
-          <Stats p={p} patch={patch} />
-          <details className="card">
-            <summary>Ghi hiệp và lên cấp</summary>
-            <p>
-              Nhập số lần thực hiện đúng hoặc số giây giữ. Bài một bên ghi kết
-              quả bên yếu hơn. Với cùng mức tải, đạt mốc trên ở mọi hiệp và đánh
-              dấu kỹ thuật trong hai buổi chính liên tiếp khác ngày để nhận gợi
-              ý tăng cấp. Thứ 7 dùng chung cấp nhưng không tính vào hai buổi xét
-              tăng.
-            </p>
-            <p>
-              Khi giữ nguyên bài ở cấp mới, tăng nhẹ lực cản, giảm trợ lực hoặc
-              giữ lâu hơn ở điểm khó. Ghi thay đổi vào ô tải. Chọn dây vừa sức.
-              Dừng nếu đau nhói.
-            </p>
-            <p>
-              Thứ 2, 4, 6 tập Vovinam. Chủ nhật nghỉ. Lịch này lưu riêng với
-              giáo án tự động.
-            </p>
-          </details>
+          {!active && (
+            <>
+              <Goals p={p} patch={patch} /> <Stats p={p} patch={patch} />
+              <details className="card">
+                <summary>Ghi hiệp và lên cấp</summary>
+                <p>
+                  Nhập số lần thực hiện đúng hoặc số giây giữ. Bài một bên ghi
+                  kết quả bên yếu hơn. Với cùng mức tải, đạt mốc trên ở mọi hiệp
+                  và đánh dấu kỹ thuật trong hai buổi chính liên tiếp khác ngày
+                  để nhận gợi ý tăng cấp. Thứ 7 dùng chung cấp nhưng không tính
+                  vào hai buổi xét tăng.
+                </p>
+                <p>
+                  Khi giữ nguyên bài ở cấp mới, tăng nhẹ lực cản, giảm trợ lực
+                  hoặc giữ lâu hơn ở điểm khó. Ghi thay đổi vào ô tải. Chọn dây
+                  vừa sức. Dừng nếu đau nhói.
+                </p>
+                <p>
+                  Thứ 2, 4, 6 tập Vovinam. Chủ nhật nghỉ. Lịch này lưu riêng với
+                  giáo án tự động.
+                </p>
+              </details>
+            </>
+          )}{" "}
           {rows.map((e, i) => {
+            if (active && focus !== i) return null;
             const s = slots[i],
               m = moves[e.id],
               a = target(s, e.id, e.level, d),
@@ -459,12 +535,54 @@ export default function Calisthenic({
                     ))}
                   </select>
                 )}
+                {pick?.[0] === i && (
+                  <Wheel
+                    label={"Hiệp " + (pick[1] + 1)}
+                    unit={a.unit}
+                    value={
+                      Number(e.sets[pick[1]]) ||
+                      Number(previous?.sets[pick[1]]) ||
+                      a.lo
+                    }
+                    close={() => wheel(null)}
+                    save={(v) => {
+                      const j = pick[1];
+                      wheel(null);
+                      edit(
+                        i,
+                        {
+                          ...e,
+                          ok: false,
+                          sets: e.sets.map((x, k) => (j === k ? v : x)),
+                        },
+                        !!v && !e.sets[j],
+                      );
+                    }}
+                  />
+                )}
                 <Technique key={e.id} id={e.id} />
+                {previous && !p.maintain && (
+                  <p className="coachNow">
+                    {can
+                      ? "Hai buổi đạt mốc trên cùng tải và đúng kỹ thuật. Bạn có thể thử cấp mới."
+                      : previous.sets.some((x) => +x > 0 && +x < a.lo)
+                        ? "Nếu vẫn hụt mốc sau khi nghỉ đủ, bạn có thể giảm tải hoặc giảm một cấp."
+                        : "Giữ tải, tăng từng lần hoặc vài giây trong khoảng mục tiêu."}
+                  </p>
+                )}
+                {can && !p.maintain && (
+                  <small>
+                    Cấp tiếp · {target(s, e.id, e.level + 1, d).count} hiệp ·{" "}
+                    {difficulty(e.id, e.level + 1)}
+                  </small>
+                )}
                 <small className="coachNow">
                   <b>L{e.level}</b> ·{" "}
-                  {e.maintain
-                    ? "Giữ mức tải kiểm soát tốt, còn sức 2–3 lần."
-                    : difficulty(e.id, e.level)}
+                  {p.mode === "light"
+                    ? "Giảm tải, còn sức 3–4 lần."
+                    : e.maintain
+                      ? "Giữ mức tải kiểm soát tốt, còn sức 2–3 lần."
+                      : difficulty(e.id, e.level)}
                 </small>
                 <Levels id={e.id} d={d} i={i} level={e.level} />
                 {can && !pending && !p.maintain && (
@@ -480,7 +598,10 @@ export default function Calisthenic({
                     {e.sets.length} × {a.lo}–{a.hi} {a.unit}
                   </b>
                   <button
-                    onClick={() => patch({ until: Date.now() + a.rest * 1000 })}
+                    onClick={() => {
+                      enable();
+                      patch({ until: Date.now() + a.rest * 1000 });
+                    }}
                   >
                     Nghỉ {a.rest}s ▶
                   </button>
@@ -488,7 +609,7 @@ export default function Calisthenic({
                 {previous && (
                   <small>
                     Lần trước · {previous.sets.map((n) => n || "–").join(" / ")}{" "}
-                    {a.unit} · L{previous.level} {loadText(previous,true)}{" "}
+                    {a.unit} · L{previous.level} {loadText(previous, true)}{" "}
                     {previous.note}
                   </small>
                 )}
@@ -496,13 +617,18 @@ export default function Calisthenic({
                   <Hold
                     key={d + "-" + i + "-" + e.id + "-" + e.level}
                     entry={e}
+                    quiet={p.quiet}
                     goal={a.hi}
                     clearRest={() => patch({ until: undefined })}
                     record={(j, n) =>
-                      edit(i, {
-                        ...e,
-                        sets: e.sets.map((x, k) => (j === k ? String(n) : x)),
-                      })
+                      edit(
+                        i,
+                        {
+                          ...e,
+                          sets: e.sets.map((x, k) => (j === k ? String(n) : x)),
+                        },
+                        true,
+                      )
                     }
                   />
                 )}
@@ -510,19 +636,12 @@ export default function Calisthenic({
                   {e.sets.map((n, j) => (
                     <label key={j}>
                       Hiệp {j + 1}
-                      <input
-                        inputMode="numeric"
-                        placeholder="–"
-                        value={n}
-                        onChange={(v) => {
-                          const x = v.target.value;
-                          if (/^\d{0,3}$/.test(x))
-                            edit(i, {
-                              ...e,
-                              sets: e.sets.map((t, k) => (j === k ? x : t)),
-                            });
-                        }}
-                      />
+                      <button
+                        aria-label={m.vi + " hiệp " + (j + 1)}
+                        onClick={() => wheel([i, j])}
+                      >
+                        {n || "–"}
+                      </button>
                     </label>
                   ))}
                 </div>
@@ -556,7 +675,8 @@ export default function Calisthenic({
                   <label>
                     Dây kháng lực
                     <select
-                      aria-label="Dây kháng lực" value={bandFor(e)}
+                      aria-label="Dây kháng lực"
+                      value={bandFor(e)}
                       onChange={(v) => edit(i, { ...e, band: v.target.value })}
                     >
                       {!/Band/i.test(m.en) && (
@@ -587,12 +707,54 @@ export default function Calisthenic({
                   {a.unit === "giây"
                     ? "Giữ đúng tư thế và vẫn thở đều"
                     : "Đúng kỹ thuật, còn sức " +
-                      (d === 2 || e.maintain ? "2–3" : "1–2") +
+                      (p.mode === "light"
+                        ? "3–4"
+                        : d === 2 || e.maintain || p.mode === "recomp"
+                          ? "2–3"
+                          : "1–2") +
                       " lần"}
                 </label>
               </section>
             );
           })}
+          {active && (
+            <details className="card">
+              <summary>
+                Xác nhận kỹ thuật · {rows.filter((e) => e.ok).length}/
+                {rows.length}
+              </summary>
+              {rows.map((e, i) => (
+                <label key={i} className="pCheck">
+                  <input
+                    type="checkbox"
+                    disabled={!completed(e)}
+                    checked={e.ok}
+                    onChange={(v) => edit(i, { ...e, ok: v.target.checked })}
+                  />
+                  {moves[e.id].vi} · Đúng kỹ thuật, còn sức
+                </label>
+              ))}
+            </details>
+          )}
+          {done > 0 && (
+            <label>
+              Mức mệt cuối buổi
+              <select value={fatigue} onChange={(e) => rate(+e.target.value)}>
+                {[
+                  "Bỏ qua",
+                  "1 · Rất nhẹ",
+                  "2 · Nhẹ",
+                  "3 · Vừa",
+                  "4 · Mệt",
+                  "5 · Rất mệt",
+                ].map((x, k) => (
+                  <option key={k} value={k}>
+                    {x}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <button disabled={!done} className="pSave" onClick={finish}>
             Lưu buổi tập · {done}/{total.length} hiệp
           </button>
@@ -628,8 +790,13 @@ export default function Calisthenic({
           ))}
         </>
       )}
+      {page === 3 && <Rain p={p} patch={patch} />}
       {page === 2 && (
         <>
+          <Insights p={p} />
+          {reminder() && h.length > 0 && (
+            <p>Bạn nên sao lưu tại Thêm → Cài đặt → Xuất Backup JSON.</p>
+          )}
           <Stats p={p} patch={patch} />
           {!h.length && <p className="muted">Buổi tập đã lưu sẽ hiện ở đây.</p>}
           {h.map((x, index) => (
@@ -647,7 +814,7 @@ export default function Calisthenic({
                   <small>{moves[e.id].en}</small>
                   {e.sets.map((n) => n || "–").join(" / ")}{" "}
                   {target(plans[x.day][j], e.id, e.level, x.day).unit}{" "}
-                  {loadText(e,true)} {e.note} {e.ok ? "✓" : ""}
+                  {loadText(e, true)} {e.note} {e.ok ? "✓" : ""}
                   <br />
                   <Link id={e.id} />
                 </div>
@@ -656,9 +823,27 @@ export default function Calisthenic({
           ))}
         </>
       )}
-      {!!p.until && (
-        <Timer until={p.until} stop={() => patch({ until: undefined })} />
-      )}
+      {!!p.until && <Rest p={p} patch={patch} />}
     </main>
   );
+}
+
+function Update() {
+  const [available, set] = useState(false);
+  useEffect(() => {
+    if (!navigator.serviceWorker) return;
+    const f = () => set(true);
+    navigator.serviceWorker.addEventListener("controllerchange", f);
+    navigator.serviceWorker.ready.then((r) => {
+      if (r.waiting) set(true);
+      r.update().catch(() => {});
+    });
+    return () =>
+      navigator.serviceWorker.removeEventListener("controllerchange", f);
+  }, []);
+  return available ? (
+    <button onClick={() => location.reload()}>
+      Đã cập nhật · Tải lại sau buổi tập
+    </button>
+  ) : null;
 }

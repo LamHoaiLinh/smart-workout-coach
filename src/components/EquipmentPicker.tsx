@@ -13,8 +13,8 @@ export default function EquipmentPicker({type,value,onChange}:{type:TrainingType
   if(type==='home') return <div className="equipment-section"><p className="helper">Chọn những món đang có tại nhà. App sẽ tự loại các bài cần dụng cụ bạn không sở hữu.</p><div className="equipment-grid">{items.filter(x=>['Dumbbell','Pull-up Bar','Neutral Pull-up Bar','Dip Bar','Adjustable Bench','Resistance Band'].includes(x.key)).map(x=><EquipmentCard key={x.key} k={x.key} selected={value.includes(x.key)} onClick={()=>toggle(x.key)}/>)}</div></div>
   return <div className="equipment-section">
     <div className="gym-preset">
-      <button className={!custom?'preset-card active':'preset-card'} onClick={chooseCommonGym}><b>Phòng gym cơ bản</b><span>Phòng của tôi có hầu hết máy thông thường. App tự bật bộ dụng cụ phổ biến.</span></button>
-      <button className={custom?'preset-card active':'preset-card'} onClick={()=>setCustom(true)}><b>Tôi muốn tự chọn</b><span>Dùng khi phòng tập nhỏ, thiếu máy hoặc bạn chỉ muốn tập với một số thiết bị.</span></button>
+      <button className={!custom?'preset-card active':'preset-card'} onClick={chooseCommonGym}><b>Phòng gym cơ bản</b><span>Phòng của bạn có hầu hết máy thông thường. App tự bật bộ dụng cụ phổ biến.</span></button>
+      <button className={custom?'preset-card active':'preset-card'} onClick={()=>setCustom(true)}><b>Bạn tự chọn</b><span>Dùng khi phòng tập nhỏ, thiếu máy hoặc bạn chỉ muốn tập với một số thiết bị.</span></button>
     </div>
     {custom&&<><p className="helper">Tên tiếng Việt được đặt lớn; tên tiếng Anh chỉ để bạn nhận diện khi xem máy hoặc tìm video.</p><div className="equipment-grid">{items.map(x=><EquipmentCard key={x.key} k={x.key} selected={value.includes(x.key)} onClick={()=>toggle(x.key)}/>)}</div></>}
     {!custom&&<div className="preset-summary">Đã bật {value.length} dụng cụ phổ biến. Bộ này gồm cả xà đơn, xà kép và ghế chỉnh dốc thường có ở phòng gym.</div>}
