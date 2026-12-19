@@ -26,6 +26,9 @@ export type ParkState = {
   drafts: Record<number, Entry[]>;
   history: RecordDay[];
   until?: number;
+  initial?: number;
+  levels?: Record<string, number>;
+  guided?: boolean;
 };
 export function empty(): ParkState {
   const today = new Date().getDay();
@@ -89,6 +92,8 @@ export const plans = [
   ],
 ];
 export function target(s: Slot, id: string, level: number, day: number) {
+  const tier = Math.min(10, Math.max(1, level));
+  level = Math.min(tier, 5);
   let { lo, hi, unit, rest } = s;
   if (id === "BU15")
     [lo, hi] = [
@@ -138,7 +143,59 @@ export function target(s: Slot, id: string, level: number, day: number) {
     hi = 10;
     rest = 180;
   }
-  const count = id === "XO02" && level === 5 && day === 1 ? 3 : s.count;
+  if (unit === "giây") {
+    if (tier > 5) {
+      const base = id === "BU08" ? 45 : 30;
+      lo = base + (tier - 6) * 5;
+      hi = lo + 10;
+    }
+  } else if (id === "XO02") {
+    if (tier <= 2) [lo, hi] = tier === 1 ? [1, 2] : [2, 3];
+    if (tier > 5) [lo, hi] = day === 2 ? [5, 6] : [6, 8];
+  } else if (id === "XO03") {
+    [lo, hi] = [
+      [1, 2],
+      [2, 4],
+      [4, 5],
+      [5, 6],
+      [6, 8],
+      [6, 8],
+      [7, 9],
+      [7, 9],
+      [8, 10],
+      [8, 10],
+    ][tier - 1];
+    if (day === 2 && tier > 3) [lo, hi] = [5, 6];
+  } else if (id !== "BU15") {
+    if (tier === 1) {
+      lo = Math.ceil(lo / 2);
+      hi = Math.max(lo + 1, Math.ceil(hi * 0.6));
+    }
+    if (tier === 2) {
+      lo = Math.ceil(lo * 0.75);
+      hi = Math.ceil(hi * 0.8);
+    }
+    if (tier === 4 || tier === 5) lo = Math.min(hi - 1, lo + tier - 3);
+  }
+  if (
+    tier > 5 &&
+    unit !== "giây" &&
+    day !== 2 &&
+    id !== "XO02" &&
+    id !== "XO03"
+  ) {
+    const base = s.lo >= 10 ? 10 : 6;
+    lo = base + ((tier - 6) % 3);
+    hi = lo + 3;
+  }
+  const count =
+    tier === 1
+      ? 1
+      : tier === 2
+        ? Math.min(2, s.count)
+        : id === "XO02" && level === 5 && day === 1
+          ? 3
+          : s.count;
   return { lo, hi, rest, unit, count };
 }
 export function fresh(s: Slot, id: string, level: number, d: number): Entry {
@@ -159,7 +216,7 @@ export function init(d: number, history: RecordDay[]) {
   });
 }
 export function ready(h: RecordDay[], d: number, i: number, e: Entry) {
-  if (d === 2 || e.level >= 5) return false;
+  if (d === 2 || e.level >= 10) return false;
   const last = h.filter((a) => a.day === d).slice(0, 2);
   const { hi, count } = target(plans[d][i], e.id, e.level, d);
   return (
@@ -187,7 +244,12 @@ export function upgrade(s: Slot, e: Entry, d: number) {
     NG01: "NG02",
     VT01: "VT02",
   };
-  return fresh(s, next[e.id] ?? e.id, e.level + 1, d);
+  return fresh(
+    s,
+    e.level === 3 && s.ids.includes(next[e.id]) ? next[e.id] : e.id,
+    Math.min(10, e.level + 1),
+    d,
+  );
 }
 
 export function completed(e: Entry) {
@@ -195,4 +257,80 @@ export function completed(e: Entry) {
 }
 export function clockSeconds(ms: number) {
   return Math.min(999, Math.max(0, Math.floor(ms / 1000)));
+}
+
+export function difficulty(id: string, level: number) {
+  const harder: Record<string, string> = {
+    NG02: "Thử dây nhẹ qua lưng trên nếu có.",
+    NG01: "Hạ thấp điểm chống tay.",
+    NG03: "Tăng nhẹ độ cao kê chân nếu vai thoải mái.",
+    NG04: "Tăng nhẹ lực dây.",
+    XO01: "Giảm một nấc trợ lực.",
+    TS01: "Dùng ít lực chân hơn.",
+    LU01: "Đưa thân gần ngang hơn.",
+    BU02: "Giữ đỉnh cuộn bụng thêm một nhịp.",
+    BU15: "Hạ chậu chậm hơn, giữ gối co.",
+    BU03: "Dừng khi chậu nhấc nhẹ.",
+    BU01: "Giữ vai nhấc thêm một nhịp.",
+    BU05: "Giữ gối ở đỉnh thêm một nhịp.",
+    BU06: "Hạ chân chậm hơn.",
+    MS02: "Giữ đỉnh thêm một nhịp.",
+    MS06: "Tăng tải nhỏ nếu hông vẫn cân.",
+    BC02: "Dừng ở đỉnh, hạ gót chậm.",
+    DT03: "Thêm tải nhẹ khi vẫn giữ thăng bằng.",
+    DT04: "Tăng tải từng nấc nhỏ.",
+    VT01: "Hạ nhẹ độ cao kê tay.",
+    VT02: "Kê chân trên bục thấp chắc nếu đủ sức.",
+    VT03: "Hạ thân chậm hơn.",
+  };
+  const cue =
+    harder[id] ??
+    (moves[id].en.includes("Band")
+      ? "Tăng nhẹ lực dây."
+      : "Tăng tải một nấc nhỏ hoặc hạ chậm hơn nếu tải cố định.");
+  if (id === "BU08" || id === "BU11")
+    return [
+      "Rút ngắn đòn bẩy bằng cách co gối.",
+      "Giữ ngắn, kiểm soát nhịp thở.",
+      "Giữ tư thế chuẩn, thở đều.",
+      "Giữ lâu hơn, dừng khi lưng võng.",
+      "Duy trì lực đều trong cả hiệp.",
+      "Tăng độ khó nhẹ bằng cách " +
+        (id === "BU08" ? "đưa khuỷu ra trước vài cm." : "duỗi chân xa hơn."),
+      "Giữ biến thể cấp 6 thêm 5 giây.",
+      "Giữ biến thể cấp 6 thêm 10 giây.",
+      "Giữ biến thể cấp 6 thêm 15 giây.",
+      "Giữ biến thể cấp 6 thêm 20 giây nếu vẫn thở đều.",
+    ][level - 1];
+  return [
+    "Làm quen với trợ lực hoặc mức nhẹ nhất.",
+    "Tập đủ tầm thoải mái, có thể dùng trợ lực.",
+    "Giữ tải hiện tại, thực hiện đều từng lần.",
+    "Hạ có kiểm soát trong 2 giây.",
+    "Hạ trong 3 giây, không bật nảy.",
+    "Tăng độ khó một bước. " + cue,
+    "Giữ mức cấp 6, hạ trong 2 giây.",
+    "Giữ mức cấp 6, hạ trong 3 giây.",
+    "Khi đạt cấp 8, tăng thêm một bước nhỏ. " + cue,
+    "Giữ mức cấp 9, hạ trong 3 giây. Duy trì khi đã đạt mốc.",
+  ][level - 1];
+}
+export function scheduled(p: ParkState, d: number) {
+  const history = p.history;
+  const last = history.find((x) => x.day === d);
+  return init(d, history).map((e, i) => {
+    const s = plans[d][i];
+    const substitute: Record<string, string> = {
+      NG02: "NG01",
+      XO02: "XO01",
+      VT02: "VT01",
+      BU02: "BU01",
+    };
+    const alt = substitute[e.id];
+    const id =
+      !last && (p.initial ?? 3) < 3 && s.ids.includes(alt) ? alt : e.id;
+    const level =
+      p.levels?.[d + ":" + id] ?? (last ? e.level : (p.initial ?? 3));
+    return { ...fresh(s, id, level, d), note: e.note };
+  });
 }

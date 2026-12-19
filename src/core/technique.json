@@ -1,0 +1,548 @@
+{
+  "NG01": [
+    "Ngực • tay sau",
+    "Chống tay lên ghế chắc, lùi chân thành một đường thẳng. Đưa ngực về mép ghế rồi đẩy ra.",
+    "Ngực căng khi hạ, hai tay đẩy đều.",
+    "Chạm cằm trước ngực, võng hông hoặc kê tay lên ghế ướt."
+  ],
+  "NG02": [
+    "Ngực • tay sau, vai trước",
+    "Đặt tay hơi rộng hơn vai. Hạ ngực giữa hai tay, khuỷu chếch về sau. Đẩy cả thân lên cùng lúc.",
+    "Ngực căng đều, bụng giữ thân thẳng.",
+    "Xòe khuỷu ngang vai, rướn cổ hoặc nâng hông trước."
+  ],
+  "NG03": [
+    "Ngực trên • vai trước, tay sau",
+    "Kê mũi chân lên ghế thấp cố định. Giữ người thẳng, hạ ngực giữa tay rồi đẩy lên.",
+    "Phần ngực gần xương đòn và vai trước cùng làm việc.",
+    "Kê quá cao, chổng mông thành chữ V hoặc để lưng võng."
+  ],
+  "NG04": [
+    "Ngực • tay sau",
+    "Vòng dây qua lưng trên dưới cổ, ghim hai đầu dưới lòng bàn tay. Hít đất chậm, giữ hai bên dây cân nhau.",
+    "Ngực và tay sau phải đẩy mạnh hơn ở nửa trên.",
+    "Dây chạy lên cổ, tuột khỏi tay hoặc kéo lệch thân."
+  ],
+  "NG05": [
+    "Ngực • tay sau, vai trước",
+    "Chống trên xà kép cố định, thân hơi nghiêng trước. Gập khuỷu đến tầm thoải mái rồi đẩy xà xuống.",
+    "Ngực căng khi hạ, hai vai vững.",
+    "Hạ quá sâu gây nhói vai, nhún bật hoặc dùng thanh Log Lift di động."
+  ],
+  "NG06": [
+    "Ngực • tay sau",
+    "Neo dây ngang ngực sau lưng. Đứng chân trước sau, đẩy tay ra trước rồi thu về chậm.",
+    "Hai bên ngực co đều khi tay tiến ra.",
+    "Ưỡn lưng, đổ cả người hoặc để dây quệt cổ."
+  ],
+  "NG07": [
+    "Ngực • vai trước",
+    "Neo dây sau lưng ngang ngực. Giữ khuỷu hơi cong, ôm hai tay theo cung tròn rồi mở vừa tầm.",
+    "Ngực căng khi mở và siết khi khép.",
+    "Duỗi gập khuỷu như đẩy ngực hoặc kéo tay quá xa sau thân."
+  ],
+  "NG08": [
+    "Ngực trên • vai trước",
+    "Neo dây thấp phía sau. Đưa tay từ cạnh hông chếch lên, khép trước ngực trên rồi hạ chậm.",
+    "Vùng trên ngực kéo hai cánh tay vào nhau.",
+    "Nhún vai, lấy đà bằng lưng hoặc nâng tay quá cao."
+  ],
+  "NG09": [
+    "Ngực • tay sau",
+    "Nằm sàn, gối co, tạ thẳng trên khuỷu. Hạ đến khi cánh tay trên chạm nhẹ sàn rồi đẩy lên trên ngực.",
+    "Ngực và tay sau đẩy đều, cổ tay giữ thẳng.",
+    "Đập khuỷu xuống sàn, hạ tạ trên mặt hoặc dùng tạ xi măng nứt, lỏng cán."
+  ],
+  "NG10": [
+    "Ngực • tay sau, vai trước",
+    "Nằm trên ghế ngang khô, chắc và đủ rộng. Đặt chân vững, giữ bả vai ổn định, hạ tạ hai bên ngực rồi đẩy lên.",
+    "Ngực căng hai bên, cẳng tay gần thẳng đứng.",
+    "Thả tạ sâu gây đau vai, bật lưng hoặc dùng tạ lỏng cán."
+  ],
+  "VT01": [
+    "Vai trước • tay sau",
+    "Đặt tay trên ghế chắc, đẩy hông cao. Gập khuỷu đưa đầu chéo đến trước hai tay rồi đẩy ra.",
+    "Vai gánh lực, cổ thả lỏng.",
+    "Hạ hông thành hít đất thường hoặc tì đầu lên ghế."
+  ],
+  "VT02": [
+    "Vai trước • tay sau",
+    "Chống tay rộng bằng vai, nâng hông chữ V. Đưa đỉnh đầu về điểm hơi trước tay, đẩy sàn ra xa.",
+    "Vai đẩy thân lên, hai khuỷu hướng chéo về sau.",
+    "Lao đầu xuống, xòe khuỷu hoặc dồn lực lên cổ."
+  ],
+  "VT03": [
+    "Vai trước • tay sau",
+    "Kê chân trên bục thấp chắc, nâng hông. Hạ đầu chậm về trước hai bàn tay, đẩy lên khi còn kiểm soát.",
+    "Áp lực đều trên hai bàn tay, vai làm việc mạnh.",
+    "Kê cao quá sức, để đầu chạm đất hoặc võng lưng."
+  ],
+  "VT04": [
+    "Vai trước và giữa • tay sau",
+    "Đứng giữa dây, tay ngang vai. Siết bụng, đẩy tay qua đầu rồi hạ về vai.",
+    "Vai nâng tay, xương sườn giữ ổn định.",
+    "Ngửa lưng, đẩy lệch hoặc để dây trượt dưới chân."
+  ],
+  "VT05": [
+    "Vai trước • ngực trên",
+    "Đạp dây chắc dưới chân, khuỷu hơi cong. Nâng tay ra trước tới ngang vai rồi hạ từ từ.",
+    "Mặt trước vai nâng tay, thân đứng yên.",
+    "Đung đưa thân hoặc nhún vai để lấy đà."
+  ],
+  "VG01": [
+    "Vai giữa • cơ thang",
+    "Đạp dây nhẹ, tay hơi chếch trước thân. Dẫn bằng khuỷu, dang tới gần ngang vai rồi hạ chậm.",
+    "Mặt ngoài vai làm việc trước khi cổ mỏi.",
+    "Nhún vai, xoay ngón cái xuống hoặc cố kéo dây quá nặng."
+  ],
+  "VG02": [
+    "Vai giữa • cơ thang",
+    "Giữ cột bằng tay rảnh, chân ghim dây. Dang tay kia chếch trước rồi hạ đều, đổi bên.",
+    "Vai ngoài bên tập căng, thân không lắc.",
+    "Bẻ nghiêng thân hoặc giật tay qua điểm khó."
+  ],
+  "VG03": [
+    "Vai giữa • cơ thang",
+    "Chọn tải nhẹ, hơi gập khuỷu. Dang tay hơi chếch trước tới ngang vai, hạ chậm.",
+    "Vai ngoài nâng cánh tay, cổ thư giãn.",
+    "Vung tạ hoặc cố dùng tạ 6–7 kg khi phải nhún người. Có thể dùng chai nước nhẹ."
+  ],
+  "VS01": [
+    "Vai sau • lưng giữa",
+    "Gập hông, giữ lưng trung tính, ghim dây dưới chân. Mở tay sang hai bên với khuỷu cong nhẹ rồi thu chậm.",
+    "Mặt sau vai kéo cánh tay ra ngoài.",
+    "Nhún vai, giật lưng hoặc gập khuỷu thành kéo ngang."
+  ],
+  "VS02": [
+    "Vai sau • lưng trên, chóp xoay",
+    "Kiểm tra dây và neo chắc ngang tầm mắt. Kéo hai tay về hai bên thái dương, mở cẳng tay rồi trả chậm.",
+    "Vai sau và vùng giữa hai bả vai cùng siết.",
+    "Ngửa lưng, rụt cổ hoặc dùng dây sờn gần mặt."
+  ],
+  "VS03": [
+    "Vai sau • lưng giữa",
+    "Cầm dây trước ngực, khuỷu mềm. Kéo hai tay ra ngang đến khi dây gần ngực rồi thu từ từ.",
+    "Sau vai và giữa lưng siết đều.",
+    "Ưỡn sườn, nâng vai sát tai hoặc để dây bật lại."
+  ],
+  "VS04": [
+    "Vai sau • cơ thang giữa và dưới",
+    "Nằm sấp, đặt tay hình W. Giữ trán gần thảm, nâng nhẹ tay và khuỷu rồi hạ.",
+    "Vùng sau vai và quanh bả vai làm việc.",
+    "Ngửa cổ, nâng cả ngực hoặc ưỡn thắt lưng."
+  ],
+  "XO01": [
+    "Xô • tay trước",
+    "Móc dây vòng chuyên dụng chắc vào xà. Đặt gối vào dây có kiểm soát, kéo khuỷu về sườn rồi hạ chậm.",
+    "Hai bên lưng dưới nách kéo người lên.",
+    "Bật nảy theo dây, đạp chân hoặc tháo dây đang căng."
+  ],
+  "XO02": [
+    "Xô • tay trước, lưng trên",
+    "Nắm sấp hơi rộng hơn vai, giữ thân yên. Kéo khuỷu xuống hai sườn, đưa cằm qua xà nếu đủ tầm rồi hạ đều.",
+    "Vùng dưới nách và hai bên lưng căng, tay trước hỗ trợ.",
+    "Đá chân, rướn cằm hoặc thả rơi ở cuối lần."
+  ],
+  "XO03": [
+    "Xô và tay trước • cẳng tay",
+    "Nắm ngửa rộng bằng vai. Kéo khuỷu xuống sát thân, nâng ngực về xà rồi hạ chậm.",
+    "Tay trước co mạnh cùng cơ xô.",
+    "Bẻ cổ tay, đu người hoặc ép góc nắm gây đau khuỷu."
+  ],
+  "XO04": [
+    "Xô • tay trước, cơ cánh tay",
+    "Chọn hai thanh song song vừa tầm, lòng tay đối nhau. Kéo khuỷu xuống rồi hạ chậm.",
+    "Lưng hai bên và tay trước kéo cân nhau.",
+    "Nắm quá rộng hoặc nghiêng người sang một tay."
+  ],
+  "XO05": [
+    "Xô • tay trước",
+    "Dùng bục cố định để bắt đầu với cằm trên xà. Hạ thân đều trong khoảng 3 giây rồi đặt chân lại lên bục.",
+    "Lưng và tay hãm chuyển động suốt đường xuống.",
+    "Nhảy lên xà cao hoặc cố thêm khi không còn hãm được."
+  ],
+  "XO06": [
+    "Cơ ổn định bả vai • xô",
+    "Treo xà với khuỷu thẳng. Hạ vai ra xa tai để người nhích lên rồi trả nhẹ.",
+    "Bả vai di chuyển ít, tay vẫn dài.",
+    "Gập khuỷu kéo người hoặc ưỡn lưng tạo biên độ giả."
+  ],
+  "XO07": [
+    "Xô • tay trước",
+    "Neo dây cao, quỳ hoặc ngồi vững. Kéo khuỷu xuống hai bên sườn, đưa dây về ngực trên rồi trả chậm.",
+    "Hai bên lưng dưới nách co khi khuỷu đi xuống.",
+    "Kéo sau gáy, ngả người quá xa hoặc thả bật dây."
+  ],
+  "XO08": [
+    "Xô • thân giữa",
+    "Neo dây cao, gập hông nhẹ. Giữ góc khuỷu gần cố định, kéo tay theo cung xuống cạnh đùi rồi trả chậm.",
+    "Dưới nách kéo tay về hông.",
+    "Gập duỗi khuỷu thành bài tay sau hoặc lắc thân."
+  ],
+  "LU01": [
+    "Lưng giữa • xô, tay trước",
+    "Nắm xà thấp cố định. Siết mông, giữ thân thẳng, kéo ngực về thanh rồi hạ chậm.",
+    "Hai bả vai tiến gần nhau, không rụt cổ.",
+    "Võng hông, hất cằm hoặc dùng thanh có khớp xoay."
+  ],
+  "LU02": [
+    "Lưng giữa • xô, tay trước",
+    "Kê gót trên bục chắc, giữ người thành một đường. Kéo ngực về xà rồi hạ cả thân.",
+    "Lưng giữa siết khi ngực tới gần xà.",
+    "Bục trượt, hông tụt hoặc gập cổ lấy đà."
+  ],
+  "LU03": [
+    "Lưng giữa • xô, tay trước",
+    "Neo dây ngang bụng trên, đứng vững. Kéo khuỷu về sau tới sát thân rồi duỗi tay chậm.",
+    "Hai bả vai khép nhẹ, ngực vẫn mở.",
+    "Ngả người lấy đà hoặc nhấc vai."
+  ],
+  "LU04": [
+    "Lưng giữa • xô, tay trước",
+    "Ngồi thẳng trước điểm neo thấp. Kéo dây về bụng, giữ một nhịp rồi trả tay ra.",
+    "Giữa lưng co, thân gần như đứng yên.",
+    "Gù lưng khi trả dây hoặc giật ngửa khi kéo."
+  ],
+  "LU05": [
+    "Xô và lưng giữa • tay trước",
+    "Đứng chân trước sau, kéo một khuỷu về hông cùng bên, trả dây chậm rồi đổi bên.",
+    "Bên lưng đang kéo siết, hai vai vẫn hướng trước.",
+    "Xoay cả ngực hoặc nhún vai thay vì kéo khuỷu."
+  ],
+  "LU06": [
+    "Cơ thang trên • lực nắm",
+    "Đứng giữa dây, tay thẳng sát thân. Nâng vai thẳng lên, dừng nhẹ rồi hạ chậm.",
+    "Phần cơ từ vai tới gáy co đều hai bên.",
+    "Xoay vai vòng tròn, rướn cổ hoặc gập khuỷu."
+  ],
+  "TT01": [
+    "Tay trước • cẳng tay",
+    "Ghim dây dưới chân, lòng bàn tay hướng lên. Giữ khuỷu cạnh sườn, cuốn tay lên rồi hạ chậm.",
+    "Bắp tay trước co, cổ tay thẳng.",
+    "Đẩy khuỷu ra trước hoặc ngả lưng để kéo dây."
+  ],
+  "TT02": [
+    "Cơ cánh tay và cẳng tay • tay trước",
+    "Cầm dây như cầm búa, hai lòng tay đối nhau. Gập khuỷu đưa tay lên gần vai rồi hạ.",
+    "Mặt ngoài cẳng tay gần khuỷu và bắp tay cùng căng.",
+    "Xoay lòng tay hoặc vung vai."
+  ],
+  "TT03": [
+    "Tay trước • cẳng tay",
+    "Đạp dây, cuốn một tay với lòng tay ngửa. Hạ có kiểm soát, tập bên yếu trước.",
+    "Bắp tay bên tập co mà thân vẫn thẳng.",
+    "Nghiêng người, kéo vai ra sau hoặc thả bật dây."
+  ],
+  "TT04": [
+    "Cẳng tay • cơ cánh tay",
+    "Nắm dây lòng bàn tay úp, khuỷu sát thân. Cuốn lên trong khi mu bàn tay thẳng hàng cẳng tay.",
+    "Mặt ngoài cẳng tay và vùng trên khuỷu chịu lực.",
+    "Gập cổ tay xuống, nhún vai hoặc dùng dây quá nặng."
+  ],
+  "TS01": [
+    "Tay sau • ngực, vai trước",
+    "Chống xà kép thấp cố định, chân chạm đất để hỗ trợ. Gập khuỷu vừa tầm, dùng tay đẩy lên và chân trợ vừa đủ.",
+    "Mặt sau cánh tay duỗi khuỷu, vai ổn định.",
+    "Bật bằng chân, hạ quá sâu hoặc dùng thanh di động."
+  ],
+  "TS02": [
+    "Tay sau • ngực",
+    "Chống trên xà kép chắc, thân tương đối thẳng. Hạ chậm với khuỷu hướng sau rồi đẩy xà xuống.",
+    "Tay sau căng khi đẩy lên, vai không nhói.",
+    "Xòe khuỷu, vai trượt ra trước hoặc cố xuống sâu."
+  ],
+  "TS03": [
+    "Tay sau • ngực",
+    "Chống hai tay trên ghế chắc, khoảng cách gần bằng vai. Giữ khuỷu gần thân, hạ ngực rồi đẩy lên.",
+    "Tay sau duỗi khuỷu, thân lên cùng lúc.",
+    "Đặt tay quá sát gây đau cổ tay hoặc để hông tụt."
+  ],
+  "TS04": [
+    "Tay sau • ngực",
+    "Tay dưới vai, thân thẳng. Giữ khuỷu chếch sau dọc thân, hạ ngực giữa tay rồi đẩy sàn.",
+    "Tay sau làm việc rõ gần cuối pha đẩy.",
+    "Ép hai bàn tay chạm nhau khi cổ tay khó chịu hoặc rướn đầu."
+  ],
+  "TS05": [
+    "Tay sau • cơ ổn định vai",
+    "Neo dây cao. Giữ cánh tay sát thân, duỗi khuỷu đến gần thẳng rồi gập trở lại chậm.",
+    "Mặt sau cánh tay co khi tay tới đùi.",
+    "Đung đưa vai, gập cả thân hoặc bẻ cổ tay."
+  ],
+  "TS06": [
+    "Tay sau • thân giữa",
+    "Neo dây thấp phía sau. Giữ tay trên cạnh đầu, duỗi khuỷu lên cao rồi hạ chậm sau đầu.",
+    "Tay sau căng khi gập và siết khi duỗi.",
+    "Ưỡn thắt lưng, ép khuỷu đau hoặc để dây cọ cổ."
+  ],
+  "TS07": [
+    "Tay sau • bụng",
+    "Nắm thanh cố định ngang ngực, lùi chân. Gập khuỷu đưa trán gần thanh rồi duỗi khuỷu đẩy thân ra.",
+    "Tay sau hãm và đẩy, thân giữ thẳng.",
+    "Đập đầu vào thanh, võng hông hoặc chọn thanh quá thấp."
+  ],
+  "CT01": [
+    "Lực nắm • cẳng tay",
+    "Nắm kín xà khô, rời chân nhẹ, giữ khuỷu thẳng và thở đều. Đặt chân lại khi còn nắm chắc.",
+    "Các ngón và cẳng tay giữ lực, vai thoải mái.",
+    "Cố treo khi vai đau, tay tê hoặc sắp tuột."
+  ],
+  "CT02": [
+    "Lực nắm • cơ quanh bả vai",
+    "Nắm xà, giữ khuỷu thẳng. Hạ vai nhẹ khỏi tai và duy trì thân yên.",
+    "Cẳng tay giữ chắc, dưới nách căng nhẹ.",
+    "Gập khuỷu hoặc nhún vai liên tục khi mỏi."
+  ],
+  "CT03": [
+    "Cẳng tay • xô, vai",
+    "Nắm chắc thanh đầu rồi lần lượt với từng tay tới thanh kế. Dừng ở vị trí hạ chân an toàn.",
+    "Bàn tay bám chắc trước khi chuyển tải sang tay kia.",
+    "Vung người mạnh, nhảy bỏ thanh hoặc tập khi xà ướt."
+  ],
+  "CT04": [
+    "Cơ gập cổ tay • lực nắm",
+    "Tựa cẳng tay lên đùi, lòng tay ngửa. Giữ dây nhẹ, gập cổ tay lên rồi hạ từ từ.",
+    "Mặt trong cẳng tay co, khuỷu không di chuyển.",
+    "Nhấc cả cẳng tay hoặc ép cổ tay quá tầm."
+  ],
+  "CT05": [
+    "Cơ duỗi cổ tay • cẳng tay",
+    "Tựa cẳng tay lên đùi, úp lòng tay. Nâng mu bàn tay chống lại dây nhẹ rồi hạ.",
+    "Mặt ngoài cẳng tay căng nhẹ.",
+    "Giật dây, xoay khuỷu hoặc cố tập khi đau cổ tay."
+  ],
+  "DT01": [
+    "Đùi trước • mông",
+    "Đứng trước ghế chắc, gập gối và hông. Chạm ghế nhẹ rồi đẩy cả bàn chân đứng lên.",
+    "Đùi và mông hãm lúc ngồi, hai chân đẩy đều.",
+    "Rơi xuống ghế, bật người hoặc nhấc gót."
+  ],
+  "DT02": [
+    "Đùi trước và mông • thân giữa",
+    "Mở chân vừa tầm, hạ hông giữa hai chân. Giữ cả bàn chân bám đất, gối cùng hướng mũi chân rồi đứng lên.",
+    "Đùi trước và mông cùng đẩy, lực hai bên cân nhau.",
+    "Gối sụp vào trong, nhấc gót hoặc cố xuống sâu đến mất kiểm soát."
+  ],
+  "DT03": [
+    "Đùi trước và mông chân trước • chân sau hỗ trợ",
+    "Đứng so le, hai chân rộng ngang hông như trên hai đường ray. Hạ gối sau về sàn, giữ cả bàn chân trước bám đất. Đẩy bằng chân trước để đứng lên.",
+    "Đùi trước và mông chân trụ cùng làm việc. Chân sau giữ thăng bằng và hỗ trợ vừa đủ.",
+    "Chụm chân một đường, nhấc gót trước, gối đổ vào trong, gù lưng hoặc bật mạnh bằng chân sau."
+  ],
+  "DT04": [
+    "Đùi trước và mông chân trụ • cơ giữ hông",
+    "Đặt mu chân sau lên ghế thấp chắc. Hạ người bằng chân trước, giữ hông cân rồi đẩy lên qua cả bàn chân trước.",
+    "Chân trước hãm khi hạ và đẩy lên. Có thể bám cột để giữ thăng bằng.",
+    "Kê chân quá cao, xoay hông hoặc ưỡn lưng để xuống sâu."
+  ],
+  "DT05": [
+    "Mông và đùi trước • cơ giữ hông",
+    "Bước một chân ra sau, hạ gối sau rồi đẩy bằng cả bàn chân trước về tư thế đứng.",
+    "Chân đứng phía trước chịu lực chính, hông không lệch.",
+    "Bước chéo, gối trước sụp vào hoặc bật mũi chân sau."
+  ],
+  "DT06": [
+    "Đùi trước và mông • bắp chân",
+    "Đặt trọn bàn chân lên bục thấp, chắc và được phép bước lên. Đẩy người lên bằng chân trên bục rồi hạ chậm.",
+    "Đùi và mông chân trên bục kiểm soát cả hai chiều.",
+    "Đạp mạnh chân dưới, dùng ghế trơn hoặc thả rơi khi xuống."
+  ],
+  "DT07": [
+    "Đùi trước, mông • đùi trong",
+    "Bước rộng sang bên, đẩy hông ra sau và gập gối chân bước. Chân kia dài, đẩy về giữa.",
+    "Đùi chân gập chịu lực, đùi trong chân kia căng nhẹ.",
+    "Sụp vòm chân, nhấc gót hoặc ép háng quá sâu."
+  ],
+  "DT08": [
+    "Đùi trước và mông • bụng",
+    "Ghim dây dài dưới hai chân, giữ hai đầu ngang vai. Hạ squat rồi đứng lên chống lực dây.",
+    "Đùi và mông tăng lực khi đứng lên.",
+    "Vòng dây qua cổ, để dây trượt hoặc khép gối."
+  ],
+  "MS01": [
+    "Mông lớn • đùi sau",
+    "Nằm ngửa co gối, chân ngang hông. Thở ra, đẩy hông lên tới khi vai, hông và gối gần thẳng rồi hạ.",
+    "Mông siết ở đỉnh, thắt lưng không bị ép.",
+    "Ưỡn lưng lấy độ cao hoặc để chân quá xa khiến đùi sau co rút."
+  ],
+  "MS02": [
+    "Mông chân trụ • đùi sau, cơ giữ hông",
+    "Nằm ngửa, một gối co về thân, bàn chân kia đặt chắc. Đẩy hông lên và giữ hai bên chậu ngang nhau rồi hạ.",
+    "Mông bên đặt chân siết ở đỉnh. Nếu đùi sau co rút, thử đưa gót lại gần mông hơn.",
+    "Xoay chậu, vung chân tự do hoặc ngửa lưng lên cao."
+  ],
+  "MS03": [
+    "Mông lớn • đùi sau",
+    "Tựa phần dưới bả vai vào ghế chắc, chân đặt vững. Nâng hông, giữ cằm hơi thu rồi hạ theo khớp hông.",
+    "Mông siết ở đỉnh khi cẳng chân gần thẳng đứng.",
+    "Tì cổ lên ghế, ưỡn thắt lưng hoặc dùng ghế xê dịch."
+  ],
+  "MS04": [
+    "Đùi sau và mông • cơ dựng sống",
+    "Chùng nhẹ gối, đẩy hông ra sau, thân nghiêng như một khối. Khi đùi sau căng vừa thì đưa hông về trước.",
+    "Mặt sau đùi căng khi gập, mông đẩy hông về.",
+    "Cúi bằng thắt lưng, khóa cứng gối hoặc biến thành squat."
+  ],
+  "MS05": [
+    "Đùi sau và mông • lưng giữ ổn định",
+    "Đạp giữa dây, nắm hai đầu sát đùi. Gập hông ra sau, tay sát chân, rồi đứng lên bằng hông.",
+    "Căng dọc đùi sau khi hạ, mông siết lúc đứng.",
+    "Cong lưng, ngồi xổm hoặc ngả lưng ở đỉnh."
+  ],
+  "MS06": [
+    "Đùi sau và mông chân trụ • cơ giữ hông",
+    "Gối trụ hơi chùng. Đẩy hông về sau, đưa chân kia ra sau cùng lúc thân nghiêng trước. Bám cột nếu cần.",
+    "Đùi sau chân trụ căng, mông đưa thân trở lại. Hai hông hướng xuống.",
+    "Mở hông sang bên, rướn tay chạm đất hoặc cong lưng."
+  ],
+  "MS07": [
+    "Đùi sau • bắp chân",
+    "Neo dây thấp phía trước bằng đai cổ chân phù hợp. Bám cột, giữ đùi yên, gập gối đưa gót về mông rồi hạ.",
+    "Mặt sau đùi co khi gót đi lên.",
+    "Đưa gối ra trước, vung hông hoặc buộc dây lỏng dễ tuột."
+  ],
+  "MS08": [
+    "Đùi sau • mông",
+    "Nâng hông từ tư thế nằm ngửa. Bước gót từng đoạn ngắn ra xa rồi trở về, giữ hông cân.",
+    "Đùi sau hãm khi gót đi xa, mông giữ hông.",
+    "Bước quá xa làm tụt hông hoặc ưỡn lưng."
+  ],
+  "MS09": [
+    "Mông bên • cơ ổn định chậu",
+    "Neo dây thấp bên cạnh bằng đai phù hợp. Bám cột, đưa chân ngoài sang ngang vừa tầm rồi thu chậm.",
+    "Bên ngoài mông chân đang dang làm việc, hông giữ ngang.",
+    "Nghiêng người, xoay mũi chân lên hoặc đá lấy đà."
+  ],
+  "BC01": [
+    "Bắp chân • cơ ổn định bàn chân",
+    "Đứng thẳng bám cột nhẹ. Nâng hai gót, dừng ngắn rồi hạ có kiểm soát.",
+    "Hai bắp chân siết, lực đều qua gốc ngón cái và ngón út.",
+    "Nảy liên tục hoặc lật cổ chân ra ngoài."
+  ],
+  "BC02": [
+    "Bắp chân trụ • cơ giữ cổ chân",
+    "Bám cột, nhấc một chân. Nhón cao chân trụ trong tầm vững rồi hạ chậm, đổi bên.",
+    "Bắp chân trụ co ở đỉnh, gót đi thẳng.",
+    "Dùng tay kéo thân, bật gối hoặc nghiêng cổ chân."
+  ],
+  "BC03": [
+    "Cơ dép sâu ở bắp chân • cơ bụng chân",
+    "Gập nhẹ gối và giữ góc này khi nhón gót. Dừng rồi hạ chậm.",
+    "Căng sâu ở phần thấp bắp chân, gối vẫn chùng.",
+    "Duỗi gối mỗi lần nâng hoặc nhún cả người."
+  ],
+  "BC04": [
+    "Cơ chày trước • cơ duỗi ngón",
+    "Tựa lưng vào tường, đưa chân ra trước một ít. Giữ gót trên đất, nhấc phần trước bàn chân rồi hạ.",
+    "Mặt trước cẳng chân cạnh xương chày làm việc.",
+    "Nhấc gót, chỉ co ngón hoặc lắc hông."
+  ],
+  "BU01": [
+    "Cơ thẳng bụng • cơ chéo bụng",
+    "Nằm ngửa co gối. Thở ra, đưa sườn về gần chậu, nâng nhẹ bả vai rồi hạ chậm.",
+    "Bụng giữa co ngắn, cổ thả lỏng.",
+    "Kéo đầu, gập cằm sát ngực hoặc bật dậy thành ngồi."
+  ],
+  "BU02": [
+    "Cơ thẳng bụng • cơ chéo bụng",
+    "Đặt đầu phía thấp của ghế dốc, chân cố định chắc phía cao. Thở ra cuộn vai lên rồi hạ chậm.",
+    "Xương sườn tiến về chậu, bụng co khi vai rời ghế.",
+    "Kéo cổ, bật người lên ngồi hoặc dùng ghế thiếu chỗ giữ chân."
+  ],
+  "BU03": [
+    "Cơ thẳng bụng • cơ gập hông",
+    "Nằm ngửa co gối, thở ra cuộn chậu để xương cùng nhấc nhẹ khỏi mặt ghế. Hạ chậm từng đoạn.",
+    "Bụng căng khi chậu cuộn về sườn, không chỉ có đùi di chuyển.",
+    "Vung chân, giật hông hoặc thả lưng võng."
+  ],
+  "BU04": [
+    "Cơ gập hông • bụng giữ chậu",
+    "Nằm ngửa, siết bụng nhẹ. Nâng chân rồi hạ tới trước khi lưng bắt đầu ưỡn. Co gối để giảm khó.",
+    "Mặt trước hông nâng chân, bụng giữ lưng ổn định.",
+    "Hạ quá thấp làm lưng võng hoặc vung chân lấy đà."
+  ],
+  "BU05": [
+    "Bụng và cơ gập hông • lực nắm",
+    "Treo xà vững, thở ra co gối rồi cuộn nhẹ chậu về sườn. Hạ về tư thế yên.",
+    "Bụng co rõ khi cuộn chậu, tay vẫn bám chắc.",
+    "Đánh đu, chỉ nhấc đùi hoặc tiếp tục khi tay sắp tuột."
+  ],
+  "BU06": [
+    "Bụng và cơ gập hông • lực nắm",
+    "Treo ổn định, nâng hai chân gần thẳng, cuộn nhẹ chậu rồi hạ chậm. Co gối nếu thân đu.",
+    "Bụng kiểm soát chậu khi nâng và hạ.",
+    "Đá chân, ngửa lưng hoặc thả rơi chân."
+  ],
+  "BU07": [
+    "Bụng và cơ gập hông • vai, tay sau",
+    "Chống vững trên xà kép cố định, đẩy vai xa tai. Co gối lên, cuộn hông nhẹ rồi hạ.",
+    "Bụng kéo chậu về thân, vai giữ ổn định.",
+    "Sụp vai, đung đưa hoặc dùng thanh đòn bẩy di động."
+  ],
+  "BU08": [
+    "Bụng và cơ chéo bụng • mông, vai",
+    "Khuỷu dưới vai, chống mũi chân. Đẩy sàn, siết mông nhẹ, giữ tai, hông và cổ chân thẳng hàng, thở đều.",
+    "Bụng căng quanh eo, lưng dưới không bị ép. Kết thúc khi mất đường thẳng.",
+    "Võng lưng, nhô mông, rụt vai hoặc nín thở để kéo dài thời gian."
+  ],
+  "BU09": [
+    "Cơ chéo bụng • mông bên, vai",
+    "Nằm nghiêng, khuỷu dưới vai, chân xếp chồng hoặc so le. Nâng hông tạo đường thẳng, thở đều rồi đổi bên.",
+    "Eo phía dưới và mông bên giữ hông khỏi sụp.",
+    "Xoay ngực xuống sàn, sụp vai hoặc để hông trôi ra sau."
+  ],
+  "BU10": [
+    "Bụng sâu • cơ chéo bụng",
+    "Nằm ngửa, tay hướng lên, hông gối gập. Thở ra khi duỗi tay và chân đối bên, trở về rồi đổi bên.",
+    "Bụng giữ thân yên khi tay chân di chuyển.",
+    "Duỗi quá xa làm lưng võng, bật sườn hoặc nín thở."
+  ],
+  "BU11": [
+    "Cơ thẳng bụng • cơ gập hông",
+    "Nằm ngửa, thu sườn, giữ lưng dưới chạm thảm. Nhấc vai và chân, co gối hoặc đưa tay về trước nếu cần.",
+    "Bụng giữ thân cong nhẹ và vẫn thở được.",
+    "Ưỡn lưng, kéo căng cổ hoặc cố duỗi chân khi đã mất tư thế."
+  ],
+  "BU12": [
+    "Cơ chéo bụng • bụng sâu",
+    "Đứng nghiêng với dây neo ngang ngực. Đẩy tay thẳng ra trước, giữ ngực và hông hướng trước rồi thu về. Đổi bên.",
+    "Hai bên eo chống lực kéo xoay của dây.",
+    "Xoay theo dây, nhún vai hoặc nghiêng người."
+  ],
+  "BU13": [
+    "Cơ chéo bụng • hông và vai",
+    "Neo dây cao bên cạnh, kéo chéo xuống hông đối diện. Cho bàn chân và hông xoay theo thân rồi trả chậm.",
+    "Eo và hông phối hợp đưa tay qua thân.",
+    "Khóa chân rồi vặn mạnh thắt lưng hoặc giật dây bằng tay."
+  ],
+  "BU14": [
+    "Cơ gập hông • bụng giữ thân",
+    "Ngồi thẳng trên ghế đối diện cọc. Nhấc một chân qua cọc thấp rồi đưa trở lại, đổi chân.",
+    "Phía trước hông làm việc, bụng giữ thân ít lắc.",
+    "Ngả lưng lấy đà hoặc cố vượt cọc quá cao."
+  ],
+  "BU15": [
+    "Cơ thẳng bụng • cơ gập hông",
+    "Đầu ở phía cao của ghế dốc, tay bám tay vịn chắc trên đầu. Co gối, cuộn chậu nhấc nhẹ hông rồi hạ chậm.",
+    "Bụng co khi chậu rời ghế, tay chỉ giữ thân khỏi trượt.",
+    "Vung chân, kéo bằng tay hoặc tập trên ghế trơn, thiếu tay vịn. Khi đó chuyển sang ghế ngang."
+  ],
+  "HT01": [
+    "Thân giữa và mông • cơ dọc sống lưng",
+    "Quỳ bốn điểm. Vươn tay và chân đối bên theo chiều dài thân, dừng rồi đổi bên.",
+    "Bụng giữ hông ngang, mông nâng chân.",
+    "Đá chân quá cao, xoay chậu hoặc ngửa cổ."
+  ],
+  "HT02": [
+    "Chóp xoay vai • vai sau",
+    "Giữ khuỷu gập vuông sát sườn, dây nhẹ neo ngang khuỷu. Xoay cẳng tay ra ngoài rồi thu về.",
+    "Phía sau vai làm việc nhẹ, khuỷu đứng yên.",
+    "Xoay cả thân, nhấc khuỷu hoặc cố dùng dây quá nặng."
+  ],
+  "HT03": [
+    "Vai trước và tay trước • thân giữa",
+    "Theo bảng máy, chọn thanh phù hợp, giữ lưng trung tính. Nâng từ ngang eo tới ngực, giữ 3 giây rồi hạ chậm.",
+    "Hai tay nâng đều, thân ít chuyển động. Tải thực tế tùy cơ cấu máy.",
+    "Giật lưng, thả thanh rơi hoặc dùng thanh làm xà kép."
+  ]
+}
