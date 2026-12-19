@@ -1,0 +1,159 @@
+.app-frame .bottom-nav.four {
+  grid-template-columns: repeat(4, 1fr);
+  padding-inline: 6px;
+}
+.bottom-nav.four button small {
+  font-size: clamp(11px, 3vw, 13px);
+  letter-spacing: 0;
+}
+.bottom-nav.four button {
+  align-content: center;
+  gap: 5px;
+  border-radius: 15px;
+}
+.bottom-nav.four .active {
+  background: color-mix(in srgb, var(--brand2) 10%, transparent);
+}
+.navCurtain {
+  position: fixed;
+  inset: 0;
+  background: #071f1755;
+  border: none;
+  z-index: 28;
+  width: 100%;
+  height: 100%;
+}
+.coachMenu {
+  position: fixed;
+  bottom: 87px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  border-radius: 22px;
+  width: min(92%, 710px);
+  z-index: 29;
+  padding: 10px;
+  box-shadow: var(--shadow);
+}
+.coachMenu button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  padding: 14px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.coachMenu button + button {
+  border-top: 1px solid var(--line);
+}
+.coachCue,
+.coachRoad,
+.coachIntro {
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--brand2) 7%, var(--panel));
+  margin-top: 10px;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.coachCue summary,
+.coachRoad summary,
+.coachIntro summary {
+  cursor: pointer;
+  color: var(--brand2);
+  font-weight: 700;
+}
+.coachCue summary span {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink);
+  margin-top: 4px;
+}
+.coachCue > div,
+.coachRoad > div {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.coachCue p {
+  margin: 3px 0 11px;
+}
+.coachWarn {
+  color: #a64520;
+}
+.dark .coachWarn {
+  color: #ffba86;
+}
+.coachChoice,
+.coachLevel {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.coachChoice button,
+.coachLevel button,
+.coachIntro button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 8px;
+  min-height: 40px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.coachChoice button {
+  flex: 1;
+}
+.coachChoice button[aria-pressed="true"],
+.park .coachIntro button.startLevel {
+  background: var(--brand);
+  color: var(--panel);
+}
+.park .coachLevel button {
+  font-size: 20px;
+  width: 40px;
+  padding: 0;
+}
+.park .coachLevel .pLevel {
+  margin: 0;
+  min-height: 40px;
+}
+.coachLevel button:disabled {
+  opacity: 0.35;
+}
+.park .coachRoad {
+  padding: 0;
+  background: none;
+}
+.park .coachRoad summary {
+  font-size: 13px;
+}
+.park .coachRoad .current {
+  border-left: 3px solid var(--brand2);
+  padding-left: 10px;
+}
+.park .coachRoad small,
+.park .coachNow {
+  color: var(--ink);
+  line-height: 1.5;
+}
+.park .coachNow {
+  margin: 9px 0 0;
+}
+.park .coachIntro button.startLevel {
+  margin-top: 8px;
+  width: 100%;
+}
+.park .coachIntro {
+  padding: 15px;
+  margin: 14px 0;
+}
+.park .coachIntro select {
+  margin-top: 4px;
+}

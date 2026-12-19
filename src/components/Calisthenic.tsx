@@ -1,3 +1,4 @@
+import { Technique, Levels } from "./Technique";
 import { useState, useEffect } from "react";
 import {
   completed,
@@ -6,7 +7,8 @@ import {
   titles,
   moves,
   plans,
-  init,
+  scheduled,
+  difficulty,
   empty,
   ready,
   fresh,
@@ -148,11 +150,15 @@ export default function Calisthenic({
   const p = value ?? empty(),
     d = p.day,
     h = p.history,
-    rows = p.drafts[d] ?? init(d, h),
+    rows = p.drafts[d] ?? scheduled(p, d),
     slots = plans[d];
   const [page, show] = useState(0),
     [query, search] = useState(""),
     [group, filter] = useState("");
+  const [startLevel, chooseStart] = useState(
+    p.initial ?? (p.history.length || Object.keys(p.drafts).length ? 3 : 1),
+  );
+  const [intro, toggleIntro] = useState(!p.guided);
   const patch = (a: Partial<ParkState>) => save({ ...p, ...a });
   const edit = (i: number, e: Entry) =>
     patch({
@@ -176,7 +182,7 @@ export default function Calisthenic({
     const history = [{ date, day: d, entries: rows }, ...h];
     patch({
       history,
-      drafts: { ...p.drafts, [d]: init(d, history) },
+      drafts: { ...p.drafts, [d]: scheduled({ ...p, history }, d) },
       until: undefined,
     });
     show(2);
@@ -188,6 +194,55 @@ export default function Calisthenic({
         <p className="eyebrow">TẬP CÔNG VIÊN</p>
         <h1>Calisthenic</h1>
       </header>
+      <details
+        className="coachIntro"
+        open={intro}
+        onToggle={(ev) => {
+          toggleIntro(ev.currentTarget.open);
+          if (!ev.currentTarget.open && !p.guided) patch({ guided: true });
+        }}
+      >
+        <summary>Chọn Level phù hợp</summary>
+        <p>
+          <b>1–2</b> · Mới tập hoặc cần trợ lực.
+          <br />
+          <b>3–5</b> · Đã quen động tác cơ bản.
+          <br />
+          <b>6–10</b> · Đã kiểm soát tốt, tăng lực cản hoặc thời gian giữ.
+        </p>
+        <p>
+          Thử một hiệp nhẹ. Nếu chưa đạt mốc dưới hoặc mất tư thế, bấm <b>−</b>.
+          Nếu đạt mốc trên ở mọi hiệp, còn sức 1–2 lần trong hai buổi chính, thử{" "}
+          <b>+</b>. Với bài giữ, dừng trước khi mất tư thế. Không cần mỏi rát
+          mới tập đúng.
+        </p>
+        <label>
+          Cấp khởi điểm cho buổi chưa tập
+          <select
+            value={startLevel}
+            onChange={(ev) => chooseStart(+ev.target.value)}
+          >
+            {Array.from({ length: 10 }, (_, i) => (
+              <option value={i + 1} key={i}>
+                Level {i + 1}
+              </option>
+            ))}
+          </select>
+        </label>
+        <small>
+          Giữ nguyên các buổi đã lưu và bài đã chỉnh. Cấp từng bài được lưu
+          riêng theo ngày tập.
+        </small>
+        <button
+          className="startLevel"
+          onClick={() => {
+            patch({ initial: startLevel, guided: true });
+            toggleIntro(false);
+          }}
+        >
+          Áp dụng Level {startLevel}
+        </button>
+      </details>
       <div className="pTabs">
         {["Lịch tập", "Thư viện", "Nhật ký"].map((t, i) => (
           <button key={i} aria-pressed={page === i} onClick={() => show(i)}>
@@ -281,6 +336,22 @@ export default function Calisthenic({
               previous = h.find((x) => x.day === d && x.entries[i]?.id === e.id)
                 ?.entries[i];
             const can = ready(h, d, i, e) && !e.sets.some(Boolean);
+            const levelKey = d + ":" + e.id;
+            const selected = p.levels?.[levelKey] ?? e.level;
+            const pending = selected !== e.level;
+            function changeLevel(n: number) {
+              if (n < 1 || n > 10) return;
+              const changed = e.sets.some((v) => Number(v) > 0)
+                ? e
+                : { ...fresh(s, e.id, n, d), note: e.note };
+              patch({
+                levels: { ...p.levels, [levelKey]: n },
+                drafts: {
+                  ...p.drafts,
+                  [d]: rows.map((row, k) => (k === i ? changed : row)),
+                },
+              });
+            }
             function replace(next: Entry) {
               if (
                 e.sets.some(Boolean) &&
@@ -289,7 +360,13 @@ export default function Calisthenic({
                 )
               )
                 return;
-              edit(i, next);
+              patch({
+                levels: { ...p.levels, [d + ":" + next.id]: next.level },
+                drafts: {
+                  ...p.drafts,
+                  [d]: rows.map((row, k) => (k === i ? next : row)),
+                },
+              });
             }
             return (
               <section
@@ -301,21 +378,43 @@ export default function Calisthenic({
                   <span className="pill">
                     Bài {i + 1} · {m.group}
                   </span>
-                  <select
-                    className="pLevel"
-                    aria-label={"Cấp " + m.vi}
-                    value={e.level}
-                    onChange={(v) =>
-                      replace(fresh(s, e.id, +v.target.value, d))
-                    }
-                  >
-                    {[1, 2, 3, 4, 5].map((l) => (
-                      <option key={l} value={l}>
-                        Level {l}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="coachLevel">
+                    <button
+                      aria-label={"Giảm cấp " + m.vi}
+                      disabled={selected <= 1}
+                      onClick={() => changeLevel(selected - 1)}
+                    >
+                      −
+                    </button>
+                    <select
+                      className="pLevel"
+                      aria-label={"Cấp " + m.vi}
+                      value={selected}
+                      onChange={(v) => changeLevel(+v.target.value)}
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((l) => (
+                        <option key={l} value={l}>
+                          Level {l}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      aria-label={"Tăng cấp " + m.vi}
+                      disabled={selected >= 10}
+                      onClick={() => changeLevel(selected + 1)}
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
+                {pending && (
+                  <p role="status">
+                    Đang tập Level {e.level} · Buổi sau Level {selected}.{" "}
+                    <button onClick={() => changeLevel(e.level)}>
+                      Hoàn tác
+                    </button>
+                  </p>
+                )}
                 <h3>{m.vi}</h3>
                 <div className="pFlex">
                   <small>{m.en}</small>
@@ -325,7 +424,18 @@ export default function Calisthenic({
                   <select
                     aria-label={"Biến thể " + m.vi}
                     value={e.id}
-                    onChange={(v) => replace(fresh(s, v.target.value, 3, d))}
+                    onChange={(v) =>
+                      replace(
+                        fresh(
+                          s,
+                          v.target.value,
+                          p.levels?.[d + ":" + v.target.value] ??
+                            p.initial ??
+                            3,
+                          d,
+                        ),
+                      )
+                    }
                   >
                     {s.ids.map((id) => (
                       <option value={id} key={id}>
@@ -334,33 +444,12 @@ export default function Calisthenic({
                     ))}
                   </select>
                 )}
-                {e.id === "BU15" && (
-                  <p>
-                    Nằm ngửa, đầu ở phía cao. Chỉ tập khi có tay vịn chắc ở đầu
-                    ghế. Co gối, cuộn hông nhẹ rồi hạ chậm, không vung chân. Nếu
-                    ghế trơn hoặc thiếu điểm bám, chọn gập bụng ngược trên mặt
-                    phẳng.
-                  </p>
-                )}
-                {e.id === "BU02" && (
-                  <p>
-                    Đầu ở phía thấp, chân cố định chắc trên phần cao. Cuộn vai
-                    lên vừa phải, hạ chậm, không kéo cổ.
-                  </p>
-                )}
-                {e.id === "NG03" && (
-                  <small>Đổi sang bài tạ tay ở ô trên nếu muốn.</small>
-                )}
-                {["NG09", "NG10"].includes(e.id) && (
-                  <p>
-                    Hai tạ xi măng khoảng 6–7 kg mỗi bên. Chỉ dùng nếu tạ nguyên
-                    vẹn, tay cầm chắc và kiểm soát được.{" "}
-                    {e.id === "NG09"
-                      ? "Nằm trên nền khô, hạ chậm đến khi tay trên chạm sàn nhẹ."
-                      : "Chọn ghế ngang cố định, đủ rộng và khô ráo."}
-                  </p>
-                )}
-                {can && (
+                <Technique key={e.id} id={e.id} />
+                <small className="coachNow">
+                  <b>L{e.level}</b> · {difficulty(e.id, e.level)}
+                </small>
+                <Levels id={e.id} d={d} i={i} level={e.level} />
+                {can && !pending && (
                   <button
                     className="pUp"
                     onClick={() => replace(upgrade(s, e, d))}
@@ -430,7 +519,11 @@ export default function Calisthenic({
                     checked={e.ok}
                     onChange={(v) => edit(i, { ...e, ok: v.target.checked })}
                   />
-                  Đúng kỹ thuật, còn sức {d === 2 ? "2–3" : "1–2"} lần
+                  {a.unit === "giây"
+                    ? "Giữ đúng tư thế và vẫn thở đều"
+                    : "Đúng kỹ thuật, còn sức " +
+                      (d === 2 ? "2–3" : "1–2") +
+                      " lần"}
                 </label>
               </section>
             );
@@ -465,6 +558,7 @@ export default function Calisthenic({
               </div>
               <h3>{m.vi}</h3>
               <small>{m.en}</small>
+              <Technique id={id} />
             </section>
           ))}
         </>
@@ -480,6 +574,7 @@ export default function Calisthenic({
               </summary>
               {x.entries.map((e, j) => (
                 <div key={j} className="pLog">
+                  <Technique id={e.id} />
                   <b>
                     {moves[e.id].vi} · L{e.level}
                   </b>
