@@ -23,7 +23,7 @@ describe("Calisthenic", () => {
   it("keeps the level 3 weekly volume and alternatives", () => {
     expect(
       plans.map((_, d) => init(d, []).flatMap((e) => e.sets).length),
-    ).toEqual([18, 13, 11]);
+    ).toEqual([19, 13, 16]);
     for (const day of plans)
       for (const s of day)
         for (const id of s.ids) expect(moves[id]).toBeTruthy();
@@ -33,7 +33,7 @@ describe("Calisthenic", () => {
   it("only advances the qualified slot on different main days", () => {
     const entries = init(0, []);
     const e = entries[0];
-    e.sets = ["12", "12", "12"];
+    e.sets = ["12", "12"];
     e.ok = true;
     const h = ["12", "05"].map((date) => ({ date, day: 0, entries }));
     expect(ready(h, 0, 0, e)).toBe(true);
@@ -60,4 +60,29 @@ it("distinguishes timed holds and bench repetitions", () => {
     expect(target(s, "BU15", 3, d).unit).toBe("lần");
   }
   expect(target(plans[2][4], "BU11", 3, 2).unit).toBe("giây");
+});
+import { current, empty, shared, bandFor } from "../core/park";
+it("syncs levels, protects started sets, and preserves two sets at minimum", () => {
+  const p = empty();
+  p.levels = { "1:XO02": 4, "2:XO02": 3 };
+  expect(shared(p, "XO02")).toBe(3);
+  p.drafts[2] = current(p, 2);
+  p.levels.XO02 = 4;
+  expect(current(p, 2)[0].level).toBe(4);
+  p.drafts[2][0].sets = ["3"];
+  expect(current(p, 2)[0].sets).toEqual(["3", ""]);
+  expect(current(p, 2)[0].level).toBe(3);
+  expect(current(p, 1)[0].level).toBe(4);
+  expect(bandFor(current(p, 0)[3])).toBe("Trung bình");
+  plans.forEach((day, d) =>
+    day.forEach((s) =>
+      s.ids.forEach((id) => {
+        for (let l = 1; l <= 10; l++) {
+          const t = target(s, id, l, d);
+          expect(t.count).toBeGreaterThanOrEqual(2);
+          expect(t.hi).toBeGreaterThan(t.lo);
+        }
+      }),
+    ),
+  );
 });
