@@ -1,3 +1,4 @@
+import {reserve, logs,summary,display} from "./Rir";
 import { reminder } from "./DataTools";
 import {
   Wheel,
@@ -257,7 +258,7 @@ export default function Calisthenic({
           </p>
           <p>
             Thử một hiệp nhẹ. Nếu chưa đạt mốc dưới hoặc mất tư thế, bấm{" "}
-            <b>−</b>. Nếu đạt mốc trên ở mọi hiệp, còn sức 1–2 lần trong hai
+            <b>−</b>. Nếu đạt mốc trên ở mọi hiệp, đạt RIR theo lịch trong hai
             buổi chính, thử <b>+</b>. Với bài giữ, dừng trước khi mất tư thế.
             Không cần mỏi rát mới tập đúng.
           </p>
@@ -545,13 +546,17 @@ export default function Calisthenic({
                       a.lo
                     }
                     close={() => wheel(null)}
-                    save={(v) => {
+                    min={logs(e)[pick[1]]?.min??reserve(p.mode,d,!!p.maintain)}
+                    hi={a.hi}
+                    initial={logs(e)[pick[1]]?.value}
+                    save={(v,r) => {
                       const j = pick[1];
                       wheel(null);
                       edit(
                         i,
                         {
                           ...e,
+                          ...{rir:e.sets.map((_,k)=>k!==j?logs(e)[k]??null:!v||r==null?null:{value:r,min:logs(e)[k]?.min??reserve(p.mode,d,!!p.maintain),mode:logs(e)[k]?.mode??p.mode??"grow"})},
                           ok: false,
                           sets: e.sets.map((x, k) => (j === k ? v : x)),
                         },
@@ -608,7 +613,7 @@ export default function Calisthenic({
                 </div>
                 {previous && (
                   <small>
-                    Lần trước · {previous.sets.map((n) => n || "–").join(" / ")}{" "}
+                    Lần trước · {previous.sets.map((n) => n || "–").join(" / ")}{summary(previous)}{" "}
                     {a.unit} · L{previous.level} {loadText(previous, true)}{" "}
                     {previous.note}
                   </small>
@@ -642,6 +647,7 @@ export default function Calisthenic({
                       >
                         {n || "–"}
                       </button>
+                      {n && a.unit!=="giây" && <small>{logs(e)[j]?"RIR "+display(logs(e)[j]!.value):"Chưa ghi RIR"}</small>}
                     </label>
                   ))}
                 </div>
@@ -812,7 +818,7 @@ export default function Calisthenic({
                     {moves[e.id].vi} · L{e.level}
                   </b>
                   <small>{moves[e.id].en}</small>
-                  {e.sets.map((n) => n || "–").join(" / ")}{" "}
+                  {e.sets.map((n) => n || "–").join(" / ")}{summary(e)}{" "}
                   {target(plans[x.day][j], e.id, e.level, x.day).unit}{" "}
                   {loadText(e, true)} {e.note} {e.ok ? "✓" : ""}
                   <br />

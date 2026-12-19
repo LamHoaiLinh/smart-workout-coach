@@ -1,3 +1,4 @@
+import {Guide,tip,display,reserve} from "./Rir";
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import {
   moves,
@@ -114,14 +115,15 @@ export function Wheel({
   label,
   unit,
   close,
-  save,
+  save, min, hi, initial,
 }: {
   value: number;
   label: string;
   unit: string;
   close: () => void;
-  save: (v: string) => void;
+  min:number; hi:number; initial?:number; save: (v: string,r?:number) => void;
 }) {
+  const [r,setR]=useState(initial);
   const el = useRef<HTMLDivElement>(null),
     [n, set] = useState(value);
   useLayoutEffect(() => {
@@ -143,7 +145,7 @@ export function Wheel({
       <section
         role="dialog"
         aria-modal="true"
-        className="sheet6"
+        className="sheet6" style={{maxHeight:"95dvh",overflowY:"auto"}}
         onClick={(v) => v.stopPropagation()}
       >
         <div className="pFlex">
@@ -181,7 +183,12 @@ export function Wheel({
             ))}
           </div>
         </div>
-        <button className="go6" onClick={() => save(String(read()))}>
+        {unit!=="giây" && <div style={{marginBlock:10}}>
+<b>Còn làm được mấy lần đúng kỹ thuật?</b>
+<p>RIR mục tiêu {min}–{min+1}</p>
+<div style={{display:"flex",gap:4}}>{[0,1,2,3,4,5].map(x=><button key={x} aria-pressed={x===r} style={{flex:1,padding:6,background:x===r?"#145b48":undefined,color:x===r?"white":undefined}} onClick={()=>setR(x===r?undefined:x)}>{display(x)}</button>)}</div>
+<small aria-live="polite">{r==null?"Chưa chắc? Bạn có thể bỏ qua và ghi sau.":tip(r,min,n,hi)}</small></div>}
+<button className="go6" onClick={() => save(String(read()),r)}>
           Ghi {n} {unit}
         </button>
       </section>
@@ -444,7 +451,26 @@ export function Goals({ p, patch }: { p: Plus; patch: Patch }) {
     .filter(Boolean)
     .join(" · ");
   const mode = p.mode ?? (p.maintain ? "keep" : "grow");
+  const [pending,setPending]=useState("")
+  const [pct,setPct]=useState(-1)
+  const [week,setWeek]=useState<number[]>([])
   function change(v: string) {
+    setPending(v)
+    setPct(0)
+    setWeek([])
+  }
+  useEffect(()=>{
+    if(!pending)return
+    if(pct===75 && mode===pending){setPct(100);setPending("");return}
+    const frame=requestAnimationFrame(()=>{
+      if(week.length<3){
+        setWeek([...week,reserve(pending,week.length,pending==="keep")])
+        setPct((week.length+1)*25)
+      }else if(pct!==75 || mode!==pending)apply(pending)
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[pending,pct,mode,week])
+  function apply(v:string){
     patch({
       prior: v === "light" ? mode : undefined,
       mode: v,
@@ -456,13 +482,16 @@ export function Goals({ p, patch }: { p: Plus; patch: Patch }) {
     <section className="card">
       <label>
         Mục tiêu của bạn
-        <select value={mode} onChange={(e) => change(e.target.value)}>
+        <select disabled={!!pending} value={pending||mode} onChange={(e) => change(e.target.value)}>
           <option value="grow">Tăng cơ</option>
           <option value="recomp">Cải thiện thành phần cơ thể</option>
           <option value="keep">Duy trì</option>
           <option value="light">Phục hồi 7 ngày</option>
         </select>
       </label>
+      {pct>=0 && <div role="status"><progress value={pct} max={100}/>{pct}% · {pending?"Đang cập nhật lịch trên máy…":"Đã áp dụng cho cả tuần"}</div>}
+      <p>{[0,1,2].map(d=>{const m=(pending?week[d]:undefined)??reserve(mode,d,!!p.maintain);return "T"+[3,5,7][d]+" · RIR "+m+"–"+(m+1)}).join("  /  ")}</p>
+      <Guide/>
       <small>
         {mode === "light"
           ? "Đến " +
