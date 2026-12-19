@@ -19,6 +19,10 @@ export type Entry = {
   level: number;
   note: string;
   ok: boolean;
+  kg?: string;
+  pack?: string;
+  band?: string;
+  maintain?: boolean;
 };
 export type RecordDay = { date: string; day: number; entries: Entry[] };
 export type ParkState = {
@@ -29,6 +33,8 @@ export type ParkState = {
   initial?: number;
   levels?: Record<string, number>;
   guided?: boolean;
+  maintain?: boolean;
+  measurements?: Record<string, Record<string, string>>;
 };
 export function empty(): ParkState {
   const today = new Date().getDay();
@@ -57,14 +63,14 @@ function slot(
   return { ids: ids.split(" "), count, lo, hi, rest, unit };
 }
 const pull = slot("XO02 XO03 XO01 XO07", 2, 3, 4, 180);
-const lateral = slot("VG01 VG03", 2, 10, 15);
+const lateral = slot("VG01 VG03", 3, 10, 15);
 const rear = slot("VS01 VS02 VS03", 2, 10, 15);
 const bridge = slot("MS02", 2, 8, 12, 90, "lần/bên");
 const legs = slot("DT03 DT04", 3, 8, 12, 150, "lần/bên");
 export const plans = [
   [
-    slot("NG02 NG04 NG01", 3, 8, 12, 150),
-    slot("NG03 NG09 NG10", 2, 6, 10, 150),
+    slot("NG02 NG04 NG01", 2, 8, 12, 150),
+    slot("NG03 NG09 NG10", 3, 6, 10, 150),
     slot("VT02 VT03 VT01", 2, 6, 10, 120),
     lateral,
     slot("TS01 TS02 TS03 TS05", 2, 6, 10, 150),
@@ -82,13 +88,13 @@ export const plans = [
   ],
   [
     pull,
-    slot("NG02 NG03 NG09 NG10 TS02", 2, 8, 12, 120),
+    slot("NG03 NG02 NG09 NG10 TS02", 2, 8, 12, 120),
     { ...legs, count: 2, hi: 10 },
-    { ...bridge, count: 1 },
-    slot("BU03 BU15 BU02 BU05 BU06 BU11", 1, 10, 15),
-    slot("BC02", 1, 10, 15, 75, "lần/bên"),
-    { ...lateral, count: 1 },
-    { ...rear, count: 1 },
+    { ...bridge, count: 2 },
+    slot("BU03 BU15 BU02 BU05 BU06 BU11", 2, 10, 15),
+    slot("BC02", 2, 10, 15, 75, "lần/bên"),
+    { ...lateral, count: 2 },
+    { ...rear, count: 2 },
   ],
 ];
 export function target(s: Slot, id: string, level: number, day: number) {
@@ -177,25 +183,28 @@ export function target(s: Slot, id: string, level: number, day: number) {
     }
     if (tier === 4 || tier === 5) lo = Math.min(hi - 1, lo + tier - 3);
   }
-  if (
-    tier > 5 &&
-    unit !== "giây" &&
-    day !== 2 &&
-    id !== "XO02" &&
-    id !== "XO03"
-  ) {
-    const base = s.lo >= 10 ? 10 : 6;
-    lo = base + ((tier - 6) % 3);
-    hi = lo + 3;
+  if (tier >= 6 && unit !== "giây") {
+    // Two load cycles. Restart at lower reps after increasing resistance.
+    const step = [0, 1, 2, 0, 1][tier - 6];
+    const vertical = id === "XO02" || id === "XO03";
+    const base = vertical
+      ? day === 2
+        ? 3
+        : 5
+      : s.lo >= 10
+        ? 10
+        : s.lo >= 8
+          ? 8
+          : 6;
+    lo = base + step;
+    hi = lo + (vertical ? 2 : 3);
   }
   const count =
-    tier === 1
-      ? 1
-      : tier === 2
-        ? Math.min(2, s.count)
-        : id === "XO02" && level === 5 && day === 1
-          ? 3
-          : s.count;
+    tier <= 2
+      ? 2
+      : day === 1 && id === "XO02" && tier >= 5
+        ? 3
+        : Math.max(2, s.count);
   return { lo, hi, rest, unit, count };
 }
 export function fresh(s: Slot, id: string, level: number, d: number): Entry {
@@ -227,7 +236,8 @@ export function ready(h: RecordDay[], d: number, i: number, e: Entry) {
       return (
         x?.id === e.id &&
         x.level === e.level &&
-        x.note.trim() === e.note.trim() &&
+        !x.maintain &&
+        loadText(x) === loadText(e) &&
         x.ok &&
         x.sets.length === count &&
         x.sets.every((n) => Number(n) >= hi)
@@ -261,7 +271,9 @@ export function clockSeconds(ms: number) {
 
 export function difficulty(id: string, level: number) {
   const harder: Record<string, string> = {
-    NG02: "Thử dây nhẹ qua lưng trên nếu có.",
+    NG02: "Dừng 1 giây ở đáy hoặc dùng ba lô nhẹ cố định chắc.",
+    XO02: "Thêm 0,5–1 kg trong ba lô chắc nếu kiểm soát tốt, hoặc dừng 1 giây ở đỉnh.",
+    XO03: "Dừng 1 giây ở đỉnh hoặc thêm 0,5 kg trong ba lô chắc.",
     NG01: "Hạ thấp điểm chống tay.",
     NG03: "Tăng nhẹ độ cao kê chân nếu vai thoải mái.",
     NG04: "Tăng nhẹ lực dây.",
@@ -309,10 +321,10 @@ export function difficulty(id: string, level: number) {
     "Hạ có kiểm soát trong 2 giây.",
     "Hạ trong 3 giây, không bật nảy.",
     "Tăng độ khó một bước. " + cue,
-    "Giữ mức cấp 6, hạ trong 2 giây.",
-    "Giữ mức cấp 6, hạ trong 3 giây.",
+    "Giữ tải cấp 6, thêm một lần mỗi hiệp nếu còn sức.",
+    "Giữ tải cấp 6, đạt mốc trên trước khi tăng tải.",
     "Khi đạt cấp 8, tăng thêm một bước nhỏ. " + cue,
-    "Giữ mức cấp 9, hạ trong 3 giây. Duy trì khi đã đạt mốc.",
+    "Giữ tải cấp 9, thêm một lần mỗi hiệp. Đạt mốc thì duy trì.",
   ][level - 1];
 }
 export function scheduled(p: ParkState, d: number) {
@@ -329,8 +341,65 @@ export function scheduled(p: ParkState, d: number) {
     const alt = substitute[e.id];
     const id =
       !last && (p.initial ?? 3) < 3 && s.ids.includes(alt) ? alt : e.id;
-    const level =
-      p.levels?.[d + ":" + id] ?? (last ? e.level : (p.initial ?? 3));
-    return { ...fresh(s, id, level, d), note: e.note };
+    const old = last?.entries[i];
+    return {
+      ...fresh(s, id, shared(p, id), d),
+      note: e.note,
+      kg: old?.kg,
+      pack: old?.pack,
+      band: old?.band,
+    };
   });
+}
+export function shared(p: ParkState, id: string) {
+  const old = days
+    .map((_, d) => p.levels?.[d + ":" + id])
+    .filter((x): x is number => !!x);
+  return (
+    p.levels?.[id] ??
+    (old.length
+      ? Math.min(...old)
+      : (p.history.flatMap((x) => x.entries).find((x) => x.id === id)?.level ??
+        p.initial ??
+        3))
+  );
+}
+export function current(p: ParkState, d: number) {
+  return (p.drafts[d] ?? scheduled(p, d)).map((e, i) => {
+    const started = e.sets.some(Boolean);
+    const level = started ? e.level : shared(p, e.id);
+    const maintain = started ? !!e.maintain : !!p.maintain;
+    const n = started
+      ? Math.max(2, e.sets.length)
+      : maintain
+        ? 2
+        : target(plans[d][i], e.id, level, d).count;
+    return {
+      ...e,
+      level,
+      maintain,
+      ok: e.ok && level === e.level,
+      sets: Array.from({ length: n }, (_, k) => e.sets[k] ?? ""),
+    };
+  });
+}
+export function bandFor(e: Entry) {
+  if (!/Band/i.test(moves[e.id].en)) return e.band || "";
+  return (
+    e.band ||
+    (["MS05", "LU03", "XO07"].includes(e.id) ||
+    (e.id === "XO01" && e.level <= 2)
+      ? "Nặng"
+      : "Trung bình")
+  );
+}
+export function loadText(e: Entry, saved=false) {
+ const band=saved?e.band:bandFor(e);
+  return [
+    Number(e.kg) ? "Tạ " + e.kg + " kg/tay" : "",
+    Number(e.pack) ? "Ba lô " + e.pack + " kg" : "",
+    band ? "Dây " + band.toLowerCase() : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
