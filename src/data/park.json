@@ -1,0 +1,457 @@
+{
+  "NG01": {
+    "en": "Incline Push-up",
+    "vi": "Hít đất tay kê cao",
+    "group": "Ngực"
+  },
+  "NG02": {
+    "en": "Push-up",
+    "vi": "Hít đất thường",
+    "group": "Ngực"
+  },
+  "NG03": {
+    "en": "Decline Push-up",
+    "vi": "Hít đất chân kê cao",
+    "group": "Ngực"
+  },
+  "NG04": {
+    "en": "Resistance Band Push-up",
+    "vi": "Hít đất với dây",
+    "group": "Ngực"
+  },
+  "NG05": {
+    "en": "Chest Dip",
+    "vi": "Đẩy xà kép thiên ngực",
+    "group": "Ngực"
+  },
+  "NG06": {
+    "en": "Band Chest Press",
+    "vi": "Đẩy ngực với dây",
+    "group": "Ngực"
+  },
+  "NG07": {
+    "en": "Band Chest Fly",
+    "vi": "Ép ngực với dây",
+    "group": "Ngực"
+  },
+  "NG08": {
+    "en": "Low-to-High Band Fly",
+    "vi": "Ép ngực từ dưới lên",
+    "group": "Ngực"
+  },
+  "VT01": {
+    "en": "Incline Pike Push-up",
+    "vi": "Hít đất chữ V tay kê cao",
+    "group": "Vai trước"
+  },
+  "VT02": {
+    "en": "Pike Push-up",
+    "vi": "Hít đất chữ V",
+    "group": "Vai trước"
+  },
+  "VT03": {
+    "en": "Elevated Pike Push-up",
+    "vi": "Hít đất chữ V chân kê cao",
+    "group": "Vai trước"
+  },
+  "VT04": {
+    "en": "Band Overhead Press",
+    "vi": "Đẩy vai qua đầu với dây",
+    "group": "Vai trước"
+  },
+  "VT05": {
+    "en": "Band Front Raise",
+    "vi": "Nâng tay trước với dây",
+    "group": "Vai trước"
+  },
+  "VG01": {
+    "en": "Band Lateral Raise",
+    "vi": "Dang tay ngang với dây",
+    "group": "Vai giữa"
+  },
+  "VG02": {
+    "en": "Single-arm Band Lateral Raise",
+    "vi": "Dang ngang một tay với dây",
+    "group": "Vai giữa"
+  },
+  "VG03": {
+    "en": "Dumbbell Lateral Raise",
+    "vi": "Dang tay ngang với tạ",
+    "group": "Vai giữa"
+  },
+  "VS01": {
+    "en": "Band Rear Delt Fly",
+    "vi": "Dang tay sau với dây",
+    "group": "Vai sau"
+  },
+  "VS02": {
+    "en": "Band Face Pull",
+    "vi": "Kéo dây về mặt",
+    "group": "Vai sau"
+  },
+  "VS03": {
+    "en": "Band Pull-apart",
+    "vi": "Kéo giãn dây ngang ngực",
+    "group": "Vai sau"
+  },
+  "VS04": {
+    "en": "Prone W Raise",
+    "vi": "Nằm sấp nâng tay chữ W",
+    "group": "Vai sau"
+  },
+  "XO01": {
+    "en": "Band-assisted Pull-up",
+    "vi": "Kéo xà có dây trợ lực",
+    "group": "Xô"
+  },
+  "XO02": {
+    "en": "Pull-up",
+    "vi": "Kéo xà nắm sấp",
+    "group": "Xô"
+  },
+  "XO03": {
+    "en": "Chin-up",
+    "vi": "Kéo xà nắm ngửa",
+    "group": "Xô"
+  },
+  "XO04": {
+    "en": "Neutral-grip Pull-up",
+    "vi": "Kéo xà tay song song",
+    "group": "Xô"
+  },
+  "XO05": {
+    "en": "Negative Pull-up",
+    "vi": "Kéo xà hạ chậm",
+    "group": "Xô"
+  },
+  "XO06": {
+    "en": "Scapular Pull-up",
+    "vi": "Kéo xà bằng bả vai",
+    "group": "Xô"
+  },
+  "XO07": {
+    "en": "Band Lat Pulldown",
+    "vi": "Kéo xô với dây",
+    "group": "Xô"
+  },
+  "XO08": {
+    "en": "Band Straight-arm Pulldown",
+    "vi": "Kéo xô tay thẳng với dây",
+    "group": "Xô"
+  },
+  "LU01": {
+    "en": "Inverted Row",
+    "vi": "Kéo ngang dưới xà thấp",
+    "group": "Lưng trên và giữa"
+  },
+  "LU02": {
+    "en": "Feet-elevated Inverted Row",
+    "vi": "Kéo ngang chân kê cao",
+    "group": "Lưng trên và giữa"
+  },
+  "LU03": {
+    "en": "Standing Band Row",
+    "vi": "Đứng kéo dây ngang",
+    "group": "Lưng trên và giữa"
+  },
+  "LU04": {
+    "en": "Seated Band Row",
+    "vi": "Ngồi kéo dây ngang",
+    "group": "Lưng trên và giữa"
+  },
+  "LU05": {
+    "en": "Single-arm Band Row",
+    "vi": "Kéo dây một tay",
+    "group": "Lưng trên và giữa"
+  },
+  "LU06": {
+    "en": "Band Shrug",
+    "vi": "Nhún vai với dây",
+    "group": "Lưng trên và giữa"
+  },
+  "TT01": {
+    "en": "Band Biceps Curl",
+    "vi": "Cuốn tay trước với dây",
+    "group": "Tay trước"
+  },
+  "TT02": {
+    "en": "Band Hammer Curl",
+    "vi": "Cuốn tay kiểu búa với dây",
+    "group": "Tay trước"
+  },
+  "TT03": {
+    "en": "Single-arm Band Curl",
+    "vi": "Cuốn từng tay với dây",
+    "group": "Tay trước"
+  },
+  "TT04": {
+    "en": "Band Reverse Curl",
+    "vi": "Cuốn tay nắm sấp với dây",
+    "group": "Tay trước"
+  },
+  "TS01": {
+    "en": "Assisted Dip",
+    "vi": "Đẩy xà kép có trợ lực",
+    "group": "Tay sau"
+  },
+  "TS02": {
+    "en": "Triceps Dip (Parallel Bars)",
+    "vi": "Đẩy xà kép thiên tay sau",
+    "group": "Tay sau"
+  },
+  "TS03": {
+    "en": "Close-grip Incline Push-up",
+    "vi": "Hít đất tay hẹp trên ghế",
+    "group": "Tay sau"
+  },
+  "TS04": {
+    "en": "Close-grip Push-up",
+    "vi": "Hít đất tay hẹp",
+    "group": "Tay sau"
+  },
+  "TS05": {
+    "en": "Band Triceps Pushdown",
+    "vi": "Duỗi tay sau kéo dây xuống",
+    "group": "Tay sau"
+  },
+  "TS06": {
+    "en": "Band Overhead Triceps Extension",
+    "vi": "Duỗi tay sau qua đầu với dây",
+    "group": "Tay sau"
+  },
+  "TS07": {
+    "en": "Bodyweight Triceps Extension",
+    "vi": "Duỗi tay sau trên xà thấp",
+    "group": "Tay sau"
+  },
+  "CT01": {
+    "en": "Dead Hang",
+    "vi": "Treo xà thụ động",
+    "group": "Cẳng tay"
+  },
+  "CT02": {
+    "en": "Active Hang",
+    "vi": "Treo xà chủ động",
+    "group": "Cẳng tay"
+  },
+  "CT03": {
+    "en": "Monkey Bar Traverse",
+    "vi": "Di chuyển trên thang ngang",
+    "group": "Cẳng tay"
+  },
+  "CT04": {
+    "en": "Band Wrist Curl",
+    "vi": "Gập cổ tay với dây",
+    "group": "Cẳng tay"
+  },
+  "CT05": {
+    "en": "Band Reverse Wrist Curl",
+    "vi": "Duỗi cổ tay với dây",
+    "group": "Cẳng tay"
+  },
+  "DT01": {
+    "en": "Box Squat",
+    "vi": "Squat chạm ghế",
+    "group": "Đùi trước"
+  },
+  "DT02": {
+    "en": "Bodyweight Squat",
+    "vi": "Squat tự do",
+    "group": "Đùi trước"
+  },
+  "DT03": {
+    "en": "Split Squat",
+    "vi": "Chùng chân tại chỗ",
+    "group": "Đùi trước"
+  },
+  "DT04": {
+    "en": "Bulgarian Split Squat",
+    "vi": "Chùng chân sau kê ghế",
+    "group": "Đùi trước"
+  },
+  "DT05": {
+    "en": "Reverse Lunge",
+    "vi": "Chùng chân bước lùi",
+    "group": "Đùi trước"
+  },
+  "DT06": {
+    "en": "Step-up",
+    "vi": "Bước lên bục",
+    "group": "Đùi trước"
+  },
+  "DT07": {
+    "en": "Lateral Lunge",
+    "vi": "Chùng chân ngang",
+    "group": "Đùi trước"
+  },
+  "DT08": {
+    "en": "Resistance Band Squat",
+    "vi": "Squat với dây",
+    "group": "Đùi trước"
+  },
+  "MS01": {
+    "en": "Glute Bridge",
+    "vi": "Nâng hông hai chân",
+    "group": "Mông và đùi sau"
+  },
+  "MS02": {
+    "en": "Single-leg Glute Bridge",
+    "vi": "Nâng hông một chân",
+    "group": "Mông và đùi sau"
+  },
+  "MS03": {
+    "en": "Hip Thrust",
+    "vi": "Nâng hông tựa ghế",
+    "group": "Mông và đùi sau"
+  },
+  "MS04": {
+    "en": "Good Morning",
+    "vi": "Gập hông",
+    "group": "Mông và đùi sau"
+  },
+  "MS05": {
+    "en": "Band Romanian Deadlift",
+    "vi": "Gập hông với dây",
+    "group": "Mông và đùi sau"
+  },
+  "MS06": {
+    "en": "Single-leg Romanian Deadlift",
+    "vi": "Gập hông một chân",
+    "group": "Mông và đùi sau"
+  },
+  "MS07": {
+    "en": "Standing Band Hamstring Curl",
+    "vi": "Gập cẳng chân với dây",
+    "group": "Mông và đùi sau"
+  },
+  "MS08": {
+    "en": "Glute Bridge Walkout",
+    "vi": "Nâng hông bước chân",
+    "group": "Mông và đùi sau"
+  },
+  "MS09": {
+    "en": "Band Standing Hip Abduction",
+    "vi": "Dang chân ngang với dây",
+    "group": "Mông và đùi sau"
+  },
+  "BC01": {
+    "en": "Standing Calf Raise",
+    "vi": "Nhón gót hai chân",
+    "group": "Bắp chân"
+  },
+  "BC02": {
+    "en": "Single-leg Calf Raise",
+    "vi": "Nhón gót một chân",
+    "group": "Bắp chân"
+  },
+  "BC03": {
+    "en": "Bent-knee Calf Raise",
+    "vi": "Nhón gót gập gối",
+    "group": "Bắp chân"
+  },
+  "BC04": {
+    "en": "Tibialis Raise",
+    "vi": "Nâng mũi chân",
+    "group": "Bắp chân"
+  },
+  "BU01": {
+    "en": "Crunch",
+    "vi": "Gập bụng",
+    "group": "Bụng và thân giữa"
+  },
+  "BU02": {
+    "en": "Decline Crunch",
+    "vi": "Gập bụng ghế dốc",
+    "group": "Bụng và thân giữa"
+  },
+  "BU03": {
+    "en": "Reverse Crunch",
+    "vi": "Gập bụng ngược",
+    "group": "Bụng và thân giữa"
+  },
+  "BU04": {
+    "en": "Lying Leg Raise",
+    "vi": "Nằm nâng chân",
+    "group": "Bụng và thân giữa"
+  },
+  "BU05": {
+    "en": "Hanging Knee Raise",
+    "vi": "Treo xà nâng gối",
+    "group": "Bụng và thân giữa"
+  },
+  "BU06": {
+    "en": "Hanging Leg Raise",
+    "vi": "Treo xà nâng chân",
+    "group": "Bụng và thân giữa"
+  },
+  "BU07": {
+    "en": "Parallel Bar Knee Raise",
+    "vi": "Chống xà kép nâng gối",
+    "group": "Bụng và thân giữa"
+  },
+  "BU08": {
+    "en": "Forearm Plank",
+    "vi": "Plank cẳng tay",
+    "group": "Bụng và thân giữa"
+  },
+  "BU09": {
+    "en": "Side Plank",
+    "vi": "Plank nghiêng",
+    "group": "Bụng và thân giữa"
+  },
+  "BU10": {
+    "en": "Dead Bug",
+    "vi": "Nằm duỗi tay chân đối bên",
+    "group": "Bụng và thân giữa"
+  },
+  "BU11": {
+    "en": "Hollow Body Hold",
+    "vi": "Giữ thân cong chữ C",
+    "group": "Bụng và thân giữa"
+  },
+  "BU12": {
+    "en": "Band Pallof Press",
+    "vi": "Đẩy dây chống xoay",
+    "group": "Bụng và thân giữa"
+  },
+  "BU13": {
+    "en": "Band Wood Chop",
+    "vi": "Kéo dây chéo xoay thân",
+    "group": "Bụng và thân giữa"
+  },
+  "BU14": {
+    "en": "Seated Leg Lift Over Obstacle",
+    "vi": "Ngồi nâng chân qua cọc",
+    "group": "Bụng và thân giữa"
+  },
+  "HT01": {
+    "en": "Bird Dog",
+    "vi": "Quỳ duỗi tay chân đối bên",
+    "group": "Hỗ trợ"
+  },
+  "HT02": {
+    "en": "Band Shoulder External Rotation",
+    "vi": "Xoay ngoài vai với dây",
+    "group": "Hỗ trợ"
+  },
+  "HT03": {
+    "en": "Park Log Lift",
+    "vi": "Nâng thanh đòn bẩy công viên",
+    "group": "Hỗ trợ"
+  },
+  "NG09": {
+    "en": "Dumbbell Floor Press",
+    "vi": "Nằm sàn đẩy ngực với tạ tay",
+    "group": "Ngực"
+  },
+  "NG10": {
+    "en": "Flat Dumbbell Bench Press",
+    "vi": "Nằm ghế ngang đẩy ngực với tạ tay",
+    "group": "Ngực"
+  },
+  "BU15": {
+    "en": "Incline Bench Reverse Crunch",
+    "vi": "Cuộn hông ghế dốc lên",
+    "group": "Bụng và thân giữa"
+  }
+}
