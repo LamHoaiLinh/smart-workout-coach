@@ -1,0 +1,269 @@
+.bottom-nav {
+  grid-template-columns: 1fr 1fr 1.38fr 0.86fr 1fr 1fr 1fr;
+  padding-inline: 3px;
+}
+.bottom-nav button {
+  min-width: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+.bottom-nav button small,
+.bottom-nav button .parkLabel {
+  font-size: clamp(8px, 2.45vw, 11px);
+  letter-spacing: -0.025em;
+}
+.park {
+  padding-bottom: 62px;
+}
+.park .card {
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.park button,
+.park summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.park button {
+  background: var(--panel);
+  color: var(--brand2);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.park .pTabs,
+.park .pDays,
+.park .pSets {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+}
+.park .pTabs {
+  background: var(--line);
+  border-radius: 16px;
+  padding: 4px;
+}
+.park .pTabs button,
+.park .pDays button,
+.park .pSets label {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 3px;
+}
+.park .pTabs button {
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+}
+.park .pTabs button[aria-pressed="true"] {
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.park .pDays button[aria-pressed="true"],
+.park .pSave,
+.park .pUp {
+  background: var(--brand);
+  color: var(--panel);
+}
+.park .pHero {
+  background: linear-gradient(115deg, #256149, #103a30);
+  color: white;
+  border-radius: 22px;
+  padding: 18px;
+  margin-top: 12px;
+}
+.pHero h2 {
+  font-size: 21px;
+  margin: 0;
+}
+.pHero progress {
+  width: 100%;
+  height: 7px;
+  margin: 16px 0 10px;
+  border: 0;
+  appearance: none;
+  background: #ffffff33;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.pHero progress::-webkit-progress-bar {
+  background: transparent;
+}
+.pHero progress::-webkit-progress-value {
+  background: #f1d66f;
+}
+.park .pHero small {
+  color: #e2f3e9;
+}
+.park .pFlex {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.park .pLevel {
+  width: auto;
+  font-size: 14px;
+  margin: 0;
+  padding: 7px;
+  color: var(--brand2);
+  font-weight: 700;
+}
+.park h3 {
+  margin: 8px 0 3px;
+  letter-spacing: -0.02em;
+  font-size: 19px;
+}
+.park small,
+.park label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.park input,
+.park select {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 16px;
+}
+.park select {
+  margin-top: 12px;
+}
+.park p,
+.park summary {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.park .pImages {
+  color: var(--brand2);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-block;
+  padding: 6px 0;
+  text-underline-offset: 3px;
+}
+.park .pGoal,
+.pLog {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+  font-size: 15px;
+}
+.park .pSets {
+  margin: 10px -3px 4px;
+}
+.park .pSets input {
+  text-align: center;
+  font-weight: 700;
+}
+.park .pCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--ink);
+}
+.park .pCheck input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--brand2);
+}
+.park .pSave,
+.park .pUp {
+  width: 100%;
+  min-height: 48px;
+}
+.park .pUp {
+  margin-top: 10px;
+}
+.park .pSave:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pTimer {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #f1d66f;
+  color: #163c2f;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 8px 6px 16px;
+  white-space: nowrap;
+  border-radius: 16px;
+  box-shadow: 0 6px 28px #0002;
+  z-index: 20;
+}
+.park .pTimer button {
+  min-height: 32px;
+}
+.pStrip {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  padding: 11px 0 8px;
+  background: var(--bg);
+  font-size: 14px;
+  color: var(--brand2);
+}
+.pNumbers {
+  display: flex;
+  gap: 4px;
+  margin-top: 7px;
+}
+.park .pNumbers button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  min-height: 37px;
+  border-radius: 9px;
+}
+.park .pNumbers .finished,
+.park .pHold button:first-child {
+  background: var(--brand);
+  color: var(--panel);
+}
+.park .pNumbers .partial {
+  background: var(--accent);
+  color: #17382d;
+}
+.pMove {
+  scroll-margin-top: 94px;
+}
+.pHold {
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 16px;
+  margin-top: 12px;
+}
+.pHold strong {
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+}
+.park .pHold select {
+  width: auto;
+  margin: 0;
+  padding: 8px;
+}
+.pHold progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--brand);
+}
+.park .pHold button {
+  padding: 6px;
+  flex: 1;
+  font-size: 13px;
+}
+.pHold button:disabled {
+  opacity: 0.5;
+}
+.pHold small {
+  margin: 3px 0 10px;
+}

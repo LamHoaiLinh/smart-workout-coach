@@ -217,6 +217,7 @@ export interface CoreProgress {
 }
 
 export interface AppState {
+  park?: import("./core/park").ParkState
   schemaVersion: number
   profile?: UserProfile
   program?: TrainingProgram
