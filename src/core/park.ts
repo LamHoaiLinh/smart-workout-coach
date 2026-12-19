@@ -46,6 +46,7 @@ export function empty(): ParkState {
 }
 export type Slot = {
   ids: string[];
+  addAt?: number[];
   count: number;
   lo: number;
   hi: number;
@@ -67,34 +68,38 @@ const lateral = slot("VG01 VG03", 3, 10, 15);
 const rear = slot("VS01 VS02 VS03", 2, 10, 15);
 const bridge = slot("MS02", 2, 8, 12, 90, "lần/bên");
 const legs = slot("DT03 DT04", 3, 8, 12, 150, "lần/bên");
+// Each milestone adds one working set to this slot, including its alternatives.
+function grow(s: Slot, ...addAt: number[]): Slot {
+  return { ...s, addAt };
+}
 export const plans = [
   [
-    slot("NG02 NG04 NG01", 2, 8, 12, 150),
-    slot("NG03 NG09 NG10", 3, 6, 10, 150),
+    grow(slot("NG02 NG04 NG01", 2, 8, 12, 150), 5),
+    grow(slot("NG03 NG09 NG10", 3, 6, 10, 150), 8),
     slot("VT02 VT03 VT01", 2, 6, 10, 120),
-    lateral,
+    grow(lateral, 4),
     slot("TS01 TS02 TS03 TS05", 2, 6, 10, 150),
-    legs,
-    slot("BU02 BU15 BU01 BU03", 2, 10, 15),
+    grow(legs, 10),
+    grow(slot("BU02 BU15 BU01 BU03", 2, 10, 15), 7),
     slot("BU08 BU11", 2, 30, 45, 75, "giây"),
   ],
   [
-    pull,
-    slot("LU01 LU03 LU02", 3, 8, 12, 150),
-    rear,
-    slot("TT01 TT02", 2, 10, 15),
+    grow(pull, 5, 8),
+    grow(slot("LU01 LU03 LU02", 3, 8, 12, 150), 4, 10),
+    grow(rear, 6),
+    grow(slot("TT01 TT02", 2, 10, 15), 9),
     bridge,
-    slot("MS06 MS05", 2, 8, 12, 120, "lần/bên"),
+    grow(slot("MS06 MS05", 2, 8, 12, 120, "lần/bên"), 5, 7),
   ],
   [
     pull,
-    slot("NG03 NG02 NG09 NG10 TS02", 2, 8, 12, 120),
-    { ...legs, count: 2, hi: 10 },
-    { ...bridge, count: 2 },
-    slot("BU03 BU15 BU02 BU05 BU06 BU11", 2, 10, 15),
-    slot("BC02", 2, 10, 15, 75, "lần/bên"),
-    { ...lateral, count: 2 },
-    { ...rear, count: 2 },
+    grow(slot("NG03 NG02 NG09 NG10 TS02", 2, 8, 12, 120), 7),
+    grow({ ...legs, count: 2, hi: 10 }, 8),
+    bridge,
+    grow(slot("BU03 BU15 BU02 BU05 BU06 BU11", 2, 10, 15), 9),
+    grow(slot("BC02", 2, 10, 15, 75, "lần/bên"), 4, 10),
+    grow({ ...lateral, count: 2 }, 6),
+    rear,
   ],
 ];
 export function target(s: Slot, id: string, level: number, day: number) {
@@ -200,11 +205,12 @@ export function target(s: Slot, id: string, level: number, day: number) {
     hi = lo + (vertical ? 2 : 3);
   }
   const count =
-    tier <= 2
-      ? 2
-      : day === 1 && id === "XO02" && tier >= 5
-        ? 3
-        : Math.max(2, s.count);
+    tier <= 2 ? 2 : s.count + (s.addAt?.filter((n) => tier >= n).length ?? 0);
+  // Start at the low end of the previous range when adding a set.
+  if (s.addAt?.includes(tier)) {
+    const previous = target(s, id, tier - 1, day);
+    lo = Math.min(lo, previous.lo);
+  }
   return { lo, hi, rest, unit, count };
 }
 export function fresh(s: Slot, id: string, level: number, d: number): Entry {
@@ -270,6 +276,13 @@ export function clockSeconds(ms: number) {
 }
 
 export function difficulty(id: string, level: number) {
+  if (
+    [6, 9].includes(level) &&
+    plans.some((day) =>
+      day.some((s) => s.ids.includes(id) && s.addAt?.includes(level)),
+    )
+  )
+    return "Buổi có thêm hiệp: giữ tải cũ, bắt đầu ở mốc dưới. Chỉ tăng tải nhẹ sau khi đủ mọi hiệp, đúng kỹ thuật và còn sức.";
   const harder: Record<string, string> = {
     NG02: "Dừng 1 giây ở đáy hoặc dùng ba lô nhẹ cố định chắc.",
     XO02: "Thêm 0,5–1 kg trong ba lô chắc nếu kiểm soát tốt, hoặc dừng 1 giây ở đỉnh.",
@@ -393,8 +406,8 @@ export function bandFor(e: Entry) {
       : "Trung bình")
   );
 }
-export function loadText(e: Entry, saved=false) {
- const band=saved?e.band:bandFor(e);
+export function loadText(e: Entry, saved = false) {
+  const band = saved ? e.band : bandFor(e);
   return [
     Number(e.kg) ? "Tạ " + e.kg + " kg/tay" : "",
     Number(e.pack) ? "Ba lô " + e.pack + " kg" : "",
