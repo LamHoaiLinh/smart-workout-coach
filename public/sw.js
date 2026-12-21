@@ -1,5 +1,5 @@
 const root = self.registration.scope,
-  key = "coach:" + root + ":6";
+  key = "coach:" + root + ":7";
 const url = (x) => new URL(x, root).href;
 self.addEventListener("install", (e) =>
   e.waitUntil(
