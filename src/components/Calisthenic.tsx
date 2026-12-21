@@ -14,7 +14,8 @@ import {
 } from "./Studio";
 import { Gear, Stats } from "./ParkStats";
 import { Technique, Levels } from "./Technique";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, type ReactNode, type Dispatch, type SetStateAction } from "react";
+import { createPortal } from "react-dom";
 import {
   completed,
   clockSeconds,
@@ -52,18 +53,30 @@ function Link({ id }: { id: string }) {
     </a>
   );
 }
+// The timer dock is a sibling of the scrolling page, not a floating overlay.
+function TimerDock({ children }: { children: ReactNode }) {
+  const [dock, setDock] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => { setDock(document.getElementById("park-timer-dock")); }, []);
+  return dock ? createPortal(children, dock) : null;
+}
 function Hold({
   entry,
   quiet,
   goal,
   record,
   clearRest,
+  holdId,
+  owner,
+  setOwner,
 }: {
   entry: Entry;
   quiet?: boolean;
   goal: number;
   record: (i: number, n: number) => void;
   clearRest: () => void;
+  holdId: string;
+  owner: string | null;
+  setOwner: Dispatch<SetStateAction<string | null>>;
 }) {
   const [start, run] = useState<number | null>(null),
     [bank, keep] = useState(0),
@@ -74,28 +87,44 @@ function Hold({
       entry.sets.findIndex((n) => !Number(n)),
     ),
   );
+  const busy = owner !== null && owner !== holdId;
+  const notified = useRef(false);
+  useEffect(() => () => setOwner(prev => prev === holdId ? null : prev), [holdId, setOwner]);
   useEffect(() => {
     if (start === null) return;
-    const timer = setInterval(() => tick(Date.now()), 150);
-    return () => clearInterval(timer);
+    const refresh = () => tick(Date.now());
+    const timer = setInterval(refresh, 150);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [start]);
   const seconds = clockSeconds(bank + (start === null ? 0 : now - start));
   useEffect(() => {
-    if (start !== null && seconds === goal && !quiet) bell();
-  }, [seconds]);
+    if (start !== null && seconds >= goal && !notified.current) {
+      notified.current = true;
+      if (!quiet) bell();
+    }
+  }, [seconds, start, goal, quiet]);
   function reset() {
     run(null);
     keep(0);
+    notified.current = false;
+    setOwner(prev => prev === holdId ? null : prev);
   }
   function toggle() {
     const t = Date.now();
     if (start === null) {
+      if (busy) return;
+      setOwner(holdId);
       enable();
       clearRest();
       tick(t);
       run(t);
     } else {
       keep(bank + t - start);
+      tick(t);
       run(null);
     }
   }
@@ -110,6 +139,8 @@ function Hold({
     const next = entry.sets.findIndex((n, k) => k !== index && !Number(n));
     if (next >= 0) choose(next);
   }
+  const clock = String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+  const holding = start !== null || bank > 0;
   return (
     <div className="pHold">
       <div className="pFlex">
@@ -126,8 +157,7 @@ function Hold({
           ))}
         </select>
         <strong role="timer">
-          {String(Math.floor(seconds / 60)).padStart(2, "0")}:
-          {String(seconds % 60).padStart(2, "0")}
+          {clock}
         </strong>
       </div>
       <progress max={goal} value={Math.min(seconds, goal)} />
@@ -135,7 +165,7 @@ function Hold({
         {seconds >= goal ? "Đã đạt mốc" : "Mục tiêu"} {goal} giây
       </small>
       <div className="pFlex">
-        <button onClick={toggle}>
+        <button disabled={busy} onClick={toggle}>
           {start !== null ? "Tạm dừng" : bank ? "Tiếp tục" : "Bắt đầu"}
         </button>
         <button disabled={!seconds} onClick={commit}>
@@ -143,6 +173,26 @@ function Hold({
         </button>
         <button onClick={reset}>Đặt lại</button>
       </div>
+      {busy && <small>Hoàn thành hoặc đặt lại bài đang bấm giờ trước.</small>}
+      {holding && owner === holdId && (
+        <TimerDock>
+          <section className="hold-dock" aria-label="Đồng hồ giữ tư thế">
+            <div className="hold-dock-top">
+              <div>
+                <small>{moves[entry.id].vi} · Hiệp {index + 1}{start === null ? " · Tạm dừng" : ""}</small>
+                <strong role="timer" aria-label="Thời gian giữ tư thế">{clock}</strong>
+              </div>
+              <small>{seconds >= goal ? "Đã đạt mốc" : "Mục tiêu"} {goal}s</small>
+            </div>
+            <progress max={goal} value={Math.min(seconds, goal)} />
+            <div className="hold-dock-actions">
+              <button onClick={toggle}>{start !== null ? "Tạm dừng" : "Tiếp tục"}</button>
+              <button onClick={reset}>Đặt lại</button>
+              <button className="confirm-hold" disabled={!seconds} onClick={commit}>Ghi hiệp</button>
+            </div>
+          </section>
+        </TimerDock>
+      )}
     </div>
   );
 }
@@ -168,9 +218,10 @@ export default function Calisthenic({
   const patch = (a: Partial<Plus>) => save({ ...p, ...a });
   const [pick, wheel] = useState<[number, number] | null>(null);
   const [fatigue, rate] = useState(0);
+  const [holdOwner, setHoldOwner] = useState<string | null>(null);
   const focus = p.focus;
   const active = focus !== undefined;
-  useScreen(active && page === 0);
+  useScreen(page === 0 && (active || !!holdOwner || !!p.until));
   useEffect(() => {
     if (p.mode === "light" && p.untilLight && p.untilLight <= Date.now())
       patch({
@@ -181,18 +232,19 @@ export default function Calisthenic({
   }, [p.untilLight, p.day, page]);
   function jump(i: number) {
     patch({ focus: i, began: p.began ?? Date.now() });
-    window.scrollTo(0, 0);
+    document.getElementById("app-content")?.scrollTo(0, 0);
   }
   function edit(i: number, e: Entry, record = false) {
     const next = rows.map((r, j) => (i === j ? e : r));
     const delta: Partial<Plus> = { drafts: { ...p.drafts, [d]: next } };
-    if (record) {
+    // A load, band, RIR or correction is not a new set and must not start rest.
+    if (record && e.sets.some((n, k) => Number(n) > 0 && !Number(rows[i].sets[k]))) {
       enable();
       const j = next.findIndex((r, k) => k > i && !completed(r));
       const dest = j < 0 ? next.findIndex((r) => !completed(r)) : j;
       if (active && completed(e) && dest >= 0) {
         delta.focus = dest;
-        window.scrollTo(0, 0);
+        document.getElementById("app-content")?.scrollTo(0, 0);
       }
       delta.until =
         dest < 0
@@ -230,7 +282,7 @@ export default function Calisthenic({
     });
     rate(0);
     show(2);
-    window.scrollTo(0, 0);
+    document.getElementById("app-content")?.scrollTo(0, 0);
   }
   return (
     <main className={"page park " + (p.large ? "big6" : "")}>
@@ -603,6 +655,7 @@ export default function Calisthenic({
                     {e.sets.length} × {a.lo}–{a.hi} {a.unit}
                   </b>
                   <button
+                    disabled={!!holdOwner}
                     onClick={() => {
                       enable();
                       patch({ until: Date.now() + a.rest * 1000 });
@@ -622,6 +675,9 @@ export default function Calisthenic({
                   <Hold
                     key={d + "-" + i + "-" + e.id + "-" + e.level}
                     entry={e}
+                    holdId={d + "-" + i + "-" + e.id + "-" + e.level}
+                    owner={holdOwner}
+                    setOwner={setHoldOwner}
                     quiet={p.quiet}
                     goal={a.hi}
                     clearRest={() => patch({ until: undefined })}
@@ -632,7 +688,7 @@ export default function Calisthenic({
                           ...e,
                           sets: e.sets.map((x, k) => (j === k ? String(n) : x)),
                         },
-                        true,
+                        !Number(e.sets[j]),
                       )
                     }
                   />
@@ -693,6 +749,7 @@ export default function Calisthenic({
                     </select>
                   </label>
                   <small>
+                    Chỉnh tải hoặc dây không bắt đầu nghỉ; giờ nghỉ chỉ chạy khi ghi xong hiệp mới hoặc bấm nút Nghỉ.{" "}
                     {e.id === "XO01"
                       ? "Dây nặng trợ lực nhiều hơn. Giảm trợ lực từ từ."
                       : "Chọn mức vừa sức. Chỉ tăng một yếu tố khi đạt mốc và giữ đúng tư thế."}
@@ -829,7 +886,7 @@ export default function Calisthenic({
           ))}
         </>
       )}
-      {!!p.until && <Rest p={p} patch={patch} />}
+      {page === 0 && !!p.until && !holdOwner && <TimerDock><Rest p={p} patch={patch} /></TimerDock>}
     </main>
   );
 }

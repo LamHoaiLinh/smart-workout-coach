@@ -157,3 +157,162 @@
 .park .coachIntro select {
   margin-top: 4px;
 }
+
+/* Mobile workout layout: only the content scrolls. The navigation and
+   timer reserve their own height, including the iPhone home-indicator inset. */
+body:has(.app-frame) {
+  min-height: 0;
+  overflow: hidden;
+}
+.app:has(.app-frame) {
+  min-height: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.app .app-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.app-content {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  padding-top: env(safe-area-inset-top);
+  scroll-padding-bottom: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.app-frame .bottom-nav.four {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: 100%;
+  height: auto;
+  flex: 0 0 auto;
+  min-height: calc(68px + env(safe-area-inset-bottom));
+  padding-block: 6px calc(6px + env(safe-area-inset-bottom));
+  background: var(--panel);
+  backdrop-filter: none;
+}
+.app-frame .navCurtain {
+  position: absolute;
+}
+.app-frame .coachMenu {
+  position: absolute;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+}
+.app-content .park {
+  padding-bottom: 20px;
+}
+.app-content .core-start {
+  bottom: 12px;
+}
+.park-timer-dock {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  z-index: 25;
+}
+.park-timer-dock:empty {
+  display: none;
+}
+.park-timer-dock .pTimer.rest6 {
+  position: static;
+  transform: none;
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  box-shadow: none;
+  white-space: normal;
+}
+.park-timer-dock .pFlex,
+.hold-dock-top,
+.hold-dock-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.park-timer-dock button {
+  flex: 1;
+  min-height: 40px;
+  font: inherit;
+  font-weight: 750;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 8px;
+  color: #203e34;
+  background: #fff9e5;
+  cursor: pointer;
+}
+.park-timer-dock .rest6 strong {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(17px, 5vw, 24px);
+}
+.hold-dock {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+.hold-dock-top > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.hold-dock small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.hold-dock strong {
+  color: var(--brand2);
+  font-size: clamp(32px, 8vw, 48px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.hold-dock progress {
+  width: 100%;
+  height: 7px;
+  accent-color: var(--brand2);
+  margin: 7px 0;
+}
+.hold-dock button {
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 13px;
+}
+.hold-dock .confirm-hold {
+  color: var(--panel);
+  background: var(--brand);
+}
+.hold-dock button:disabled {
+  opacity: .5;
+}
+@media (max-height: 500px) {
+  .park-timer-dock .pTimer.rest6 {
+    padding: 5px 8px;
+  }
+  .hold-dock {
+    padding-block: 5px;
+  }
+  .hold-dock strong { font-size: 27px; }
+  .hold-dock progress { margin: 2px 0; }
+  .app-frame .bottom-nav.four {
+    min-height: calc(50px + env(safe-area-inset-bottom));
+    padding-block: 3px calc(3px + env(safe-area-inset-bottom));
+  }
+}
+/* Keep the selected Calisthenic subtab readable even when park.css loads last. */
+.app-content .park .pTabs button[aria-pressed="true"] {
+  background: #17634f;
+  color: #fff;
+}

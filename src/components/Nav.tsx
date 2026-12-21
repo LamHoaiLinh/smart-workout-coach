@@ -36,7 +36,7 @@ export default function Nav({
   function go(id: Tab) {
     set(false);
     onChange(id);
-    window.scrollTo(0, 0);
+    document.getElementById("app-content")?.scrollTo(0, 0);
   }
   return (
     <>
