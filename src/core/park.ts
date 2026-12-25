@@ -1,6 +1,9 @@
 import catalog from "../data/park.json";
 export const moves: Record<string, { en: string; vi: string; group: string }> =
   catalog;
+// Retain old IDs for journal/backup compatibility, but never recommend them again.
+export const retiredMoves = new Set(["VG01", "LU06", "DT08", "MS05", "MS06"]);
+export const availableMove = (id: string) => !!moves[id] && !retiredMoves.has(id);
 export const days = ["Thứ 3", "Thứ 5", "Thứ 7"];
 export const titles = ["Đẩy & đùi trước", "Kéo & đùi sau", "Toàn thân nhẹ"];
 export const imageLink = (name: string) =>
@@ -63,10 +66,10 @@ function slot(
 ): Slot {
   return { ids: ids.split(" "), count, lo, hi, rest, unit };
 }
-const pull = slot("XO02 XO03 XO01 XO07", 2, 3, 4, 180);
-const lateral = slot("VG01 VG03", 3, 10, 15);
+const pull = slot("XO02 XO03 XO01 XO07 XO08", 2, 3, 4, 180);
+const lateral = slot("VG02 VG03", 3, 10, 15);
 const rear = slot("VS01 VS02 VS03", 2, 10, 15);
-const bridge = slot("MS02", 2, 8, 12, 90, "lần/bên");
+const bridge = slot("MS02 MS01", 2, 8, 12, 90, "lần/bên");
 const legs = slot("DT03 DT04", 3, 8, 12, 150, "lần/bên");
 // Each milestone adds one working set to this slot, including its alternatives.
 function grow(s: Slot, ...addAt: number[]): Slot {
@@ -74,26 +77,26 @@ function grow(s: Slot, ...addAt: number[]): Slot {
 }
 export const plans = [
   [
-    grow(slot("NG02 NG04 NG01", 2, 8, 12, 150), 5),
-    grow(slot("NG03 NG09 NG10", 3, 6, 10, 150), 8),
-    slot("VT02 VT03 VT01", 2, 6, 10, 120),
+    grow(slot("NG02 NG04 NG01 NG06", 2, 8, 12, 150), 5),
+    grow(slot("NG03 NG09 NG10 NG07 NG08", 3, 6, 10, 150), 8),
+    slot("VT02 VT03 VT01 VT04 VT05", 2, 6, 10, 120),
     grow(lateral, 4),
-    slot("TS01 TS02 TS03 TS05", 2, 6, 10, 150),
+    slot("TS01 TS02 TS03 TS05 TS06", 2, 6, 10, 150),
     grow(legs, 10),
     grow(slot("BU02 BU15 BU01 BU03", 2, 10, 15), 7),
     slot("BU08 BU11", 2, 30, 45, 75, "giây"),
   ],
   [
     grow(pull, 5, 8),
-    grow(slot("LU01 LU03 LU02", 3, 8, 12, 150), 4, 10),
+    grow(slot("LU01 LU03 LU02 LU04 LU05", 3, 8, 12, 150), 4, 10),
     grow(rear, 6),
-    grow(slot("TT01 TT02", 2, 10, 15), 9),
+    grow(slot("TT01 TT02 TT03 TT04", 2, 10, 15), 9),
     bridge,
-    grow(slot("MS06 MS05", 2, 8, 12, 120, "lần/bên"), 5, 7),
+    grow(slot("MS03 MS08 MS07", 2, 8, 12, 120), 5, 7),
   ],
   [
     pull,
-    grow(slot("NG03 NG02 NG09 NG10 TS02", 2, 8, 12, 120), 7),
+    grow(slot("NG03 NG02 NG09 NG10 TS02 NG06 NG07", 2, 8, 12, 120), 7),
     grow({ ...legs, count: 2, hi: 10 }, 8),
     bridge,
     grow(slot("BU03 BU15 BU02 BU05 BU06 BU11", 2, 10, 15), 9),
@@ -139,9 +142,11 @@ export function target(s: Slot, id: string, level: number, day: number) {
     if (level === 5) [lo, hi] = day === 2 ? [5, 6] : [5, 8];
   }
   if (id === "XO03") [lo, hi] = [4, 5];
-  if (["XO07", "NG09", "NG10", "TS05", "MS05", "XO01"].includes(id))
+  if (["XO07", "XO08", "NG09", "NG10", "TS05", "MS05", "XO01"].includes(id))
     [lo, hi] = [8, 12];
-  if (id === "MS05") unit = "lần";
+  if (["VG02", "LU05", "TT03", "MS06", "MS07"].includes(id)) unit = "lần/bên";
+  if (id === "MS01" || id === "MS05") unit = "lần";
+  if (id === "MS08") [lo, hi] = [6, 10];
   if (id === "BU05" || id === "BU06") {
     lo = 6;
     hi = 10;
@@ -226,8 +231,9 @@ export function init(d: number, history: RecordDay[]) {
   const last = history.find((h) => h.day === d);
   return plans[d].map((s, i) => {
     const old = last?.entries[i];
-    const e = fresh(s, old?.id ?? s.ids[0], old?.level ?? 3, d);
-    return { ...e, note: old?.note ?? "" };
+    const valid = old && s.ids.includes(old.id) && availableMove(old.id);
+    const e = fresh(s, valid ? old.id : s.ids[0], valid ? old.level : 3, d);
+    return { ...e, note: valid ? old.note : "" };
   });
 }
 export function ready(h: RecordDay[], d: number, i: number, e: Entry) {
@@ -300,7 +306,9 @@ export function difficulty(id: string, level: number) {
     BU05: "Giữ gối ở đỉnh thêm một nhịp.",
     BU06: "Hạ chân chậm hơn.",
     MS02: "Giữ đỉnh thêm một nhịp.",
-    MS06: "Tăng tải nhỏ nếu hông vẫn cân.",
+    MS03: "Giữ mông siết 1–2 giây ở đỉnh; không ưỡn lưng để nâng cao hơn.",
+    MS08: "Tăng nhẹ độ dài bước gót, chỉ trong tầm hông không tụt.",
+    MS07: "Tăng nhẹ lực dây khi gập gối vẫn êm.",
     BC02: "Dừng ở đỉnh, hạ gót chậm.",
     DT03: "Thêm tải nhẹ khi vẫn giữ thăng bằng.",
     DT04: "Tăng tải từng nấc nhỏ.",
@@ -358,9 +366,9 @@ export function scheduled(p: ParkState, d: number) {
     return {
       ...fresh(s, id, shared(p, id), d),
       note: e.note,
-      kg: old?.kg,
-      pack: old?.pack,
-      band: old?.band,
+      kg: old?.id === id ? old.kg : undefined,
+      pack: old?.id === id ? old.pack : undefined,
+      band: old?.id === id ? old.band : undefined,
     };
   });
 }
@@ -378,7 +386,13 @@ export function shared(p: ParkState, id: string) {
   );
 }
 export function current(p: ParkState, d: number) {
-  return (p.drafts[d] ?? scheduled(p, d)).map((e, i) => {
+  return (p.drafts[d] ?? scheduled(p, d)).map((entry, i) => {
+    const s = plans[d][i];
+    // An unstarted retired slot switches to the new option. Already entered
+    // sets stay in their original exercise until the user saves the session.
+    const e = !entry.sets.some(Boolean) && !s.ids.includes(entry.id)
+      ? fresh(s, s.ids[0], shared(p, s.ids[0]), d)
+      : entry;
     const started = e.sets.some(Boolean);
     const level = started ? e.level : shared(p, e.id);
     const maintain = started ? !!e.maintain : !!p.maintain;
@@ -400,7 +414,7 @@ export function bandFor(e: Entry) {
   if (!/Band/i.test(moves[e.id].en)) return e.band || "";
   return (
     e.band ||
-    (["MS05", "LU03", "XO07"].includes(e.id) ||
+    (["LU03", "XO07"].includes(e.id) ||
     (e.id === "XO01" && e.level <= 2)
       ? "Nặng"
       : "Trung bình")

@@ -26,7 +26,7 @@ it("scales unstarted slots only, preserving logged sets and maintenance", () => 
   const p = empty();
   p.drafts[1] = current(p, 1);
   p.drafts[1][0].sets = ["4", ""];
-  p.levels = { XO02: 10, LU01: 10, MS06: 5 };
+  p.levels = { XO02: 10, LU01: 10, MS03: 5 };
   expect(current(p, 1).map((e) => e.sets.length)).toEqual([2, 5, 2, 2, 2, 3]);
   p.maintain = true;
   expect(current(p, 1).every((e) => e.sets.length === 2)).toBe(true);

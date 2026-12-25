@@ -8,6 +8,9 @@ import {
   upgrade,
   target,
   clean,
+  availableMove,
+  scheduled,
+  retiredMoves,
 } from "../core/park";
 describe("Calisthenic", () => {
   it("links every move to an image search", () => {
@@ -85,4 +88,39 @@ it("syncs levels, protects started sets, and preserves two sets at minimum", () 
       }),
     ),
   );
+});
+
+
+it("replaces retired moves for future sessions while preserving historical and started sets", () => {
+  const p = empty();
+  const old = { ...init(1, [])[5], id: "MS06", level: 7, kg: "5", note: "old", sets: ["10", ""] };
+  p.history = [{ date: "20/12/2026", day: 1, entries: init(1, []) }];
+  p.history[0].entries[5] = old;
+  p.drafts[1] = init(1, []);
+  p.drafts[1][5] = { ...old, sets: ["", ""] };
+  expect(scheduled(p, 1)[5]).toMatchObject({ id: "MS03", level: 3, sets: ["", ""], note: "" });
+  expect(scheduled(p, 1)[5].kg).toBeUndefined();
+  expect(current(p, 1)[5]).toMatchObject({ id: "MS03", level: 3 });
+  p.drafts[1][5] = old;
+  expect(current(p, 1)[5]).toMatchObject({ id: "MS06", level: 7, sets: ["10", ""] });
+  expect(p.history[0].entries[5]).toBe(old);
+  expect(moves.MS06.en).toBe("Single-leg Romanian Deadlift");
+  expect(availableMove("MS06")).toBe(false);
+  expect(availableMove("MS03")).toBe(true);
+  expect(plans.flatMap(day => day.flatMap(slot => slot.ids)).every(availableMove)).toBe(true);
+  expect([...retiredMoves].every(id => !!moves[id])).toBe(true);
+  expect(target(plans[1][5], "MS03", 3, 1).unit).toBe("lần");
+  expect(target(plans[1][5], "MS07", 3, 1).unit).toBe("lần/bên");
+  expect(target(plans[0][3], "VG02", 3, 0).unit).toBe("lần/bên");
+});
+
+import cues from "../core/technique.json";
+it("keeps all selectable band instructions off the ground", () => {
+  const techniques: Record<string, string[]> = cues;
+  for (const [id, move] of Object.entries(moves)) {
+    expect(techniques[id]).toHaveLength(4);
+    if (availableMove(id) && /band/i.test(move.en)) {
+      expect(techniques[id][1]).not.toMatch(/đạp dây|ghim dây|chân ghim dây|đứng giữa dây|dưới chân/i);
+    }
+  }
 });

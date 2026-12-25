@@ -1,6 +1,6 @@
 import { useState } from "react";
 import data from "../core/technique.json";
-import { moves, clean, target, plans, difficulty } from "../core/park";
+import { moves, clean, target, plans, difficulty, availableMove } from "../core/park";
 import type { Exercise } from "../types";
 const cues: Record<string, string[]> = data;
 export function Technique({ id }: { id: string }) {
@@ -41,9 +41,10 @@ export function Technique({ id }: { id: string }) {
         <p>{feel}</p>
         <b className="coachWarn">Lỗi cần tránh</b>
         <p>{avoid}</p>
-        {moves[id].en.includes("Band") && (
+        {moves[id].en.includes("Band") && availableMove(id) && (
           <small>
-            Kiểm tra dây không nứt, điểm neo chắc và không có cạnh sắc.
+            Không đạp dây xuống đất. Kiểm tra dây không nứt, điểm neo cố định,
+            không cạnh sắc; tránh hướng dây bật vào mặt và nhả lực từ từ.
           </small>
         )}
       </div>

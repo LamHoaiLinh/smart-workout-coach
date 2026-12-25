@@ -1,5 +1,6 @@
 import {Guide,tip,display,reserve} from "./Rir";
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   moves,
   plans,
@@ -33,20 +34,25 @@ let audio: AudioContext | undefined;
 export function enable() {
   try {
     audio ??= new AudioContext();
-    void audio.resume();
+    void audio.resume().catch(() => {});
   } catch {}
 }
 export function bell() {
   try {
-    navigator.vibrate?.([180, 80, 180]);
-    if (audio) {
-      const o = audio.createOscillator(),
-        g = audio.createGain();
-      g.gain.value = 0.12;
-      o.frequency.value = 740;
-      o.connect(g).connect(audio.destination);
-      o.start();
-      o.stop(audio.currentTime + 0.45);
+    navigator.vibrate?.([450, 180, 450, 180, 450, 180, 450]);
+    if (audio && audio.state === "running") {
+      // Repeat the existing notification tone four times at the same pitch.
+      const start = audio.currentTime;
+      for (let i = 0; i < 4; i++) {
+        const o = audio.createOscillator(), g = audio.createGain();
+        const at = start + i * 0.65;
+        g.gain.value = 0.12;
+        o.frequency.value = 740;
+        o.connect(g).connect(audio.destination);
+        o.start(at);
+        o.stop(at + 0.45);
+        o.onended = () => { o.disconnect(); g.disconnect(); };
+      }
     }
   } catch {}
 }
@@ -78,34 +84,40 @@ export function Rest({ p, patch }: { p: Plus; patch: Patch }) {
   const [now, set] = useState(Date.now),
     until = p.until!,
     left = Math.max(0, Math.ceil((until - now) / 1000));
+  const sounded = useRef<number | null>(null);
   useEffect(() => {
-    const t = setInterval(() => set(Date.now()), 250);
-    return () => clearInterval(t);
+    const refresh = () => set(Date.now());
+    const t = setInterval(refresh, 250);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", refresh); };
   }, []);
   useEffect(() => {
-    if (!left && !p.quiet && Date.now() - until < 3000) bell();
-  }, [left, until]);
+    if (!left && sounded.current !== until) {
+      sounded.current = until;
+      if (!p.quiet && Date.now() - until < 3000) bell();
+    }
+  }, [left, until, p.quiet]);
   return (
     <div className="pTimer rest6">
+      <strong role="timer">
+        {left ? "Nghỉ " + time(left) : "Hết giờ nghỉ"}
+      </strong>
       <div className="pFlex">
-        <strong role="timer">
-          {left ? "Nghỉ " + time(left) : "Hết giờ nghỉ"}
-        </strong>
-        <button onClick={() => patch({ until: undefined })}>Tập tiếp</button>
-      </div>
-      <div className="pFlex">
-        {[-30, 15, 30, 60].map((x) => (
+        {[-15, 15].map((x) => (
           <button
             key={x}
+            disabled={x < 0 && !left}
             onClick={() => {
               enable();
-              patch({ until: Math.max(Date.now(), until) + x * 1000 });
+              const t = Date.now();
+              patch({ until: Math.max(t, Math.max(t, until) + x * 1000) });
             }}
           >
             {x > 0 ? "+" : ""}
             {x}s
           </button>
         ))}
+        <button className="rest-next6" onClick={() => patch({ until: undefined })}>Tập tiếp</button>
       </div>
     </div>
   );
@@ -125,13 +137,20 @@ export function Wheel({
 }) {
   const [r,setR]=useState(initial);
   const el = useRef<HTMLDivElement>(null),
+    closeButton = useRef<HTMLButtonElement>(null),
     [n, set] = useState(value);
   useLayoutEffect(() => {
     el.current!.scrollTop = (value - 1) * 44;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // The dialog is portaled outside the scroll frame, so neither the timer
+    // dock nor bottom navigation can cover it (including iOS Safari).
+    const frame = document.querySelector<HTMLElement>(".app-frame");
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const wasInert = frame?.inert ?? false;
+    if (frame) frame.inert = true;
+    closeButton.current?.focus({ preventScroll: true });
     return () => {
-      document.body.style.overflow = prev;
+      if (frame) frame.inert = wasInert;
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
   function read() {
@@ -140,19 +159,21 @@ export function Wheel({
       Math.max(1, Math.round(el.current!.scrollTop / 44) + 1),
     );
   }
-  return (
-    <div className="shade6" onClick={close}>
+  return createPortal(
+    <div className="park shade6" onClick={close} onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
       <section
         role="dialog"
         aria-modal="true"
-        className="sheet6" style={{maxHeight:"95dvh",overflowY:"auto"}}
+        aria-label={label}
+        className="sheet6"
         onClick={(v) => v.stopPropagation()}
       >
         <div className="pFlex">
-          <button onClick={close}>Hủy</button>
+          <button ref={closeButton} onClick={close}>Hủy</button>
           <b>{label}</b>
           <button onClick={() => save("")}>Xóa</button>
         </div>
+        <div className="sheet6-body">
         <div className="drum6">
           <div
             ref={el}
@@ -188,11 +209,15 @@ export function Wheel({
 <p>RIR mục tiêu {min}–{min+1}</p>
 <div style={{display:"flex",gap:4}}>{[0,1,2,3,4,5].map(x=><button key={x} aria-pressed={x===r} style={{flex:1,padding:6,background:x===r?"#145b48":undefined,color:x===r?"white":undefined}} onClick={()=>setR(x===r?undefined:x)}>{display(x)}</button>)}</div>
 <small aria-live="polite">{r==null?"Chưa chắc? Bạn có thể bỏ qua và ghi sau.":tip(r,min,n,hi)}</small></div>}
-<button className="go6" onClick={() => save(String(read()),r)}>
-          Ghi {n} {unit}
-        </button>
+        </div>
+        <footer className="sheet6-footer">
+          <button className="go6" onClick={() => { enable(); save(String(read()),r); }}>
+            Ghi {n} {unit}
+          </button>
+        </footer>
       </section>
-    </div>
+    </div>,
+    document.querySelector(".app") ?? document.body,
   );
 }
 export function Elapsed({ p, rows }: { p: Plus; rows: Entry[] }) {
@@ -683,7 +708,7 @@ export function Insights({ p }: { p: Plus }) {
 export function muscles(e: Entry) {
   const main =
     moves[e.id].group === "Mông và đùi sau"
-      ? e.id === "MS02"
+      ? ["MS01", "MS02", "MS03", "MS09"].includes(e.id)
         ? "Mông"
         : "Đùi sau"
       : moves[e.id].group;

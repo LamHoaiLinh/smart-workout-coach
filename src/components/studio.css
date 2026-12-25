@@ -129,3 +129,42 @@
 .park .shade6 {
   z-index: 9999;
 }
+
+/* Dialog must sit above the entire app (including the sibling timer dock/nav).
+   Keep the confirmation bar outside the scrolling portion of the sheet. */
+.app .shade6 {
+  padding: 0;
+  z-index: 1000;
+  align-items: flex-end;
+  overscroll-behavior: contain;
+}
+.shade6 .sheet6 {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - env(safe-area-inset-top) - 8px);
+  max-height: calc(100dvh - env(safe-area-inset-top) - 8px);
+  padding: 16px 20px calc(10px + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+.sheet6 > .pFlex, .sheet6-footer { flex: 0 0 auto; }
+.sheet6-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet6-footer {
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.shade6 .sheet6-footer .go6 {
+  margin: 0;
+  background: #17634f;
+  color: #fff;
+}
+@media (max-height: 570px) {
+  .sheet6 .drum6 { margin-block: 6px; }
+  .sheet6 .drum6 > div { height: 132px; padding-block: 44px; }
+  .sheet6 .drum6 { background: linear-gradient(transparent 33.333%, #7a9f922e 33.333% 66.667%, transparent 66.667%); }
+}

@@ -316,3 +316,7 @@ body:has(.app-frame) {
   background: #17634f;
   color: #fff;
 }
+
+/* Three compact rest controls; all changes are in 15-second steps. */
+.park-timer-dock .rest6 .pFlex { display: grid; grid-template-columns: 1fr 1fr 1.5fr; }
+.park-timer-dock .rest6 .rest-next6 { background: #fff; }

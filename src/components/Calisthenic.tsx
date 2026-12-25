@@ -22,6 +22,7 @@ import {
   days,
   titles,
   moves,
+  availableMove,
   plans,
   scheduled,
   difficulty,
@@ -44,7 +45,7 @@ function Link({ id }: { id: string }) {
   return (
     <a
       className="pImages"
-      href={imageLink(m.en)}
+      href={imageLink(m.en + (id === "NG04" ? " incline bench" : /Band/i.test(m.en) && !["VS03", "XO01"].includes(id) && availableMove(id) ? " anchored to bar" : ""))}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={"Xem động tác " + m.vi + " trên Google Hình ảnh"}
@@ -258,6 +259,7 @@ export default function Calisthenic({
   const count = rows.filter(completed).length;
   const list = Object.entries(moves).filter(
     ([id, m]) =>
+      availableMove(id) &&
       (!group || m.group === group) &&
       clean([id, m.vi, m.en, m.group].join(" ")).includes(clean(query)),
   );
@@ -480,7 +482,8 @@ export default function Calisthenic({
                 <p>
                   Khi giữ nguyên bài ở cấp mới, tăng nhẹ lực cản, giảm trợ lực
                   hoặc giữ lâu hơn ở điểm khó. Ghi thay đổi vào ô tải. Chọn dây
-                  vừa sức. Dừng nếu đau nhói.
+                  vừa sức; neo vào xà cố định hoặc giữ ngang ngực/lưng, không
+                  đạp dây dưới đất. Dừng bài gây đau.
                 </p>
                 <p>
                   Thứ 2, 4, 6 tập Vovinam. Chủ nhật nghỉ. Lịch này lưu riêng với
@@ -493,6 +496,7 @@ export default function Calisthenic({
             if (active && focus !== i) return null;
             const s = slots[i],
               m = moves[e.id],
+              retired = !availableMove(e.id),
               a = target(s, e.id, e.level, d),
               previous = h.find((x) => x.day === d && x.entries[i]?.id === e.id)
                 ?.entries[i];
@@ -571,6 +575,7 @@ export default function Calisthenic({
                   <small>{m.en}</small>
                   <Link id={e.id} />
                 </div>
+                {retired && <p role="status" className="coachWarn">Bài cũ đã được bỏ khỏi lịch mới. Các hiệp đã nhập vẫn giữ nguyên để lưu nhật ký. Không tập tiếp bài này; hãy lưu buổi hoặc đổi sang bài mới.</p>}
                 {s.ids.length > 1 && (
                   <select
                     aria-label={"Biến thể " + m.vi}
@@ -581,6 +586,7 @@ export default function Calisthenic({
                       )
                     }
                   >
+                    {retired && <option value={e.id} disabled>{m.vi} (đã ngừng)</option>}
                     {s.ids.map((id) => (
                       <option value={id} key={id}>
                         {moves[id].vi}
@@ -699,6 +705,7 @@ export default function Calisthenic({
                       Hiệp {j + 1}
                       <button
                         aria-label={m.vi + " hiệp " + (j + 1)}
+                        disabled={retired}
                         onClick={() => wheel([i, j])}
                       >
                         {n || "–"}
