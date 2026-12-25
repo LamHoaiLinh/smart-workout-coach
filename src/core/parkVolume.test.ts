@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { plans, target, current, empty } from "./park";
-it("progresses each variant while keeping Saturday pull-ups at two sets", () => {
+it("progresses each variant while keeping every Saturday slot at two sets", () => {
   const totals: number[] = [];
   for (let level = 3; level <= 10; level++) {
     const days = plans.map((day, d) =>
@@ -16,11 +16,11 @@ it("progresses each variant while keeping Saturday pull-ups at two sets", () => 
         return sum + n;
       }, 0),
     );
-    if (level === 10) expect(days).toEqual([24, 21, 22]);
+    if (level === 10) expect(days).toEqual([24, 21, 16]);
     totals.push(days.reduce((a, b) => a + b, 0));
-    expect(target(plans[2][0], "XO02", level, 2).count).toBe(2);
+    for(const slot of plans[2]) for(const id of slot.ids) expect(target(slot,id,level,2).count).toBe(2);
   }
-  expect(totals).toEqual([48, 51, 54, 56, 59, 62, 64, 67]);
+  expect(totals).toEqual([48, 50, 53, 54, 56, 58, 59, 61]);
 });
 it("scales unstarted slots only, preserving logged sets and maintenance", () => {
   const p = empty();

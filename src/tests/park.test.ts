@@ -14,7 +14,7 @@ import {
 } from "../core/park";
 describe("Calisthenic", () => {
   it("links every move to an image search", () => {
-    expect(Object.keys(moves)).toHaveLength(91);
+    expect(Object.keys(moves)).toHaveLength(95);
     for (const m of Object.values(moves)) {
       expect(m.vi).toBeTruthy();
       const q = new URL(imageLink(m.en)).searchParams;
@@ -44,6 +44,10 @@ describe("Calisthenic", () => {
     expect(ready([h[0], h[0]], 0, 0, e)).toBe(false);
     expect(ready(h, 2, 0, e)).toBe(false);
     expect(upgrade(plans[0][0], e, 0).id).toBe("NG04");
+    e.rir = [{value:0,min:1,mode:"grow"},{value:2,min:1,mode:"grow"}];
+    expect(ready(h, 0, 0, e)).toBe(false);
+    e.rir = [{value:2,min:1,mode:"grow"},{value:2,min:1,mode:"grow"}];
+    expect(ready(h, 0, 0, e)).toBe(true);
     e.ok = false;
     expect(ready(h, 0, 0, e)).toBe(false);
   });
@@ -123,4 +127,29 @@ it("keeps all selectable band instructions off the ground", () => {
       expect(techniques[id][1]).not.toMatch(/đạp dây|ghim dây|chân ghim dây|đứng giữa dây|dưới chân/i);
     }
   }
+});
+
+it("uses manageable foundation alternatives and keeps replacement movements across all ten levels", () => {
+  for(const level of [1,2]) {
+    const p = empty(); p.initial=level;
+    const t = scheduled(p,0), u=scheduled(p,1), v=scheduled(p,2);
+    expect(t[0].id).toBe("NG01"); expect(t[1].id).toBe("NG02");
+    expect(t[2].id).toBe("VT01"); expect(t[4].id).toBe("TS03"); expect(t[5].id).toBe("DT01");
+    expect(u[0].id).toBe("XO01"); expect(u[4].id).toBe("MS01");
+    expect(v[5].id).toBe("BC01");
+  }
+  for(let l=1;l<=10;l++){
+    const p=empty(); p.initial=l;
+    const rows=scheduled(p,1); expect(rows[5].id).toBe("MS03");
+    expect(rows[4].id).toBe(l<=2?"MS01":"MS08");
+    expect(rows[5].level).toBe(l);
+    expect(target(plans[1][5],"MS03",l,1).rest).toBe(120);
+    expect(target(plans[1][5],"MS07",l,1).unit).toBe("lần/bên");
+    expect(target(plans[0][3],"VG02",l,0).unit).toBe("lần/bên");
+    expect(plans.flatMap(day=>day.flatMap(s=>s.ids)).every(availableMove)).toBe(true);
+  }
+  for(const id of ["NG11","NG12","NG13","NG14"]) expect(moves[id]).toBeTruthy();
+  expect(target(plans[0][1],"NG12",3,0)).toMatchObject({lo:3,hi:6,unit:"lần/bên"});
+  expect(target(plans[0][1],"NG12",6,0)).toMatchObject({lo:3,hi:6,unit:"lần/bên"});
+  expect(target(plans[0][6],"BU12",3,0).unit).toBe("lần/bên");
 });

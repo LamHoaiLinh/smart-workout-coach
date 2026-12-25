@@ -706,6 +706,8 @@ export function Insights({ p }: { p: Plus }) {
   );
 }
 export function muscles(e: Entry) {
+  if (e.id === "NG11") return ["Tay sau", "Ngực", "Vai trước"];
+  if (e.id === "NG13") return ["Vai trước", "Ngực", "Tay sau"];
   const main =
     moves[e.id].group === "Mông và đùi sau"
       ? ["MS01", "MS02", "MS03", "MS09"].includes(e.id)

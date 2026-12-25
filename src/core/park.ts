@@ -1,3 +1,4 @@
+import type { SkillState } from "./parkSkills";
 import catalog from "../data/park.json";
 export const moves: Record<string, { en: string; vi: string; group: string }> =
   catalog;
@@ -26,6 +27,7 @@ export type Entry = {
   pack?: string;
   band?: string;
   maintain?: boolean;
+  rir?: ({value: number; min: number; mode: string} | null)[];
 };
 export type RecordDay = { date: string; day: number; entries: Entry[] };
 export type ParkState = {
@@ -38,6 +40,7 @@ export type ParkState = {
   guided?: boolean;
   maintain?: boolean;
   measurements?: Record<string, Record<string, string>>;
+  skills?: SkillState;
 };
 export function empty(): ParkState {
   const today = new Date().getDay();
@@ -70,20 +73,21 @@ const pull = slot("XO02 XO03 XO01 XO07 XO08", 2, 3, 4, 180);
 const lateral = slot("VG02 VG03", 3, 10, 15);
 const rear = slot("VS01 VS02 VS03", 2, 10, 15);
 const bridge = slot("MS02 MS01", 2, 8, 12, 90, "lần/bên");
-const legs = slot("DT03 DT04", 3, 8, 12, 150, "lần/bên");
+const hamstrings = slot("MS08 MS07 MS02 MS01", 2, 6, 10, 90);
+const legs = slot("DT03 DT04 DT01 DT02 DT05", 3, 8, 12, 150, "lần/bên");
 // Each milestone adds one working set to this slot, including its alternatives.
 function grow(s: Slot, ...addAt: number[]): Slot {
   return { ...s, addAt };
 }
 export const plans = [
   [
-    grow(slot("NG02 NG04 NG01 NG06", 2, 8, 12, 150), 5),
-    grow(slot("NG03 NG09 NG10 NG07 NG08", 3, 6, 10, 150), 8),
+    grow(slot("NG02 NG04 NG01 NG06 NG11 NG14", 2, 8, 12, 150), 5),
+    grow(slot("NG03 NG09 NG10 NG07 NG08 NG02 NG01 NG12 NG13", 3, 6, 10, 150), 8),
     slot("VT02 VT03 VT01 VT04 VT05", 2, 6, 10, 120),
     grow(lateral, 4),
-    slot("TS01 TS02 TS03 TS05 TS06", 2, 6, 10, 150),
+    slot("TS01 TS02 TS03 TS05 TS06 NG11 TS04", 2, 6, 10, 150),
     grow(legs, 10),
-    grow(slot("BU02 BU15 BU01 BU03", 2, 10, 15), 7),
+    grow(slot("BU02 BU15 BU01 BU03 BU05 BU07 BU12 BU14", 2, 10, 15), 7),
     slot("BU08 BU11", 2, 30, 45, 75, "giây"),
   ],
   [
@@ -91,17 +95,17 @@ export const plans = [
     grow(slot("LU01 LU03 LU02 LU04 LU05", 3, 8, 12, 150), 4, 10),
     grow(rear, 6),
     grow(slot("TT01 TT02 TT03 TT04", 2, 10, 15), 9),
-    bridge,
+    hamstrings,
     grow(slot("MS03 MS08 MS07", 2, 8, 12, 120), 5, 7),
   ],
   [
     pull,
-    grow(slot("NG03 NG02 NG09 NG10 TS02 NG06 NG07", 2, 8, 12, 120), 7),
-    grow({ ...legs, count: 2, hi: 10 }, 8),
+    slot("NG03 NG02 NG09 NG10 TS02 NG06 NG07 NG01 NG11 NG14", 2, 8, 12, 120),
+    { ...legs, count: 2, hi: 10 },
     bridge,
-    grow(slot("BU03 BU15 BU02 BU05 BU06 BU11", 2, 10, 15), 9),
-    grow(slot("BC02", 2, 10, 15, 75, "lần/bên"), 4, 10),
-    grow({ ...lateral, count: 2 }, 6),
+    slot("BU03 BU15 BU02 BU05 BU06 BU11 BU01 BU07 BU12", 2, 10, 15),
+    slot("BC02 BC01", 2, 10, 15, 75, "lần/bên"),
+    { ...lateral, count: 2 },
     rear,
   ],
 ];
@@ -144,14 +148,17 @@ export function target(s: Slot, id: string, level: number, day: number) {
   if (id === "XO03") [lo, hi] = [4, 5];
   if (["XO07", "XO08", "NG09", "NG10", "TS05", "MS05", "XO01"].includes(id))
     [lo, hi] = [8, 12];
-  if (["VG02", "LU05", "TT03", "MS06", "MS07"].includes(id)) unit = "lần/bên";
-  if (id === "MS01" || id === "MS05") unit = "lần";
+  if (["VG02", "LU05", "TT03", "MS02", "MS06", "MS07", "NG12", "NG14", "BU12"].includes(id)) unit = "lần/bên";
+  if (["MS01", "MS05", "BC01", "DT01", "DT02"].includes(id)) unit = "lần";
+  if (["MS01","MS02","MS07"].includes(id)) [lo, hi] = [8, 12];
   if (id === "MS08") [lo, hi] = [6, 10];
-  if (id === "BU05" || id === "BU06") {
+  if (["BU05","BU06","BU07"].includes(id)) {
     lo = 6;
     hi = 10;
     rest = 120;
   }
+  if (id === "BU12") { [lo, hi] = [8, 12]; rest = 90; }
+  if (id === "BU14") [lo, hi] = [6, 10];
   if (id === "NG03" && day === 2) [lo, hi] = [6, 10];
   if (id === "NG03" && day === 0 && level > 3) [lo, hi] = [8, 12];
   if (id === "TS02") {
@@ -159,6 +166,11 @@ export function target(s: Slot, id: string, level: number, day: number) {
     hi = 10;
     rest = 180;
   }
+  if (id === "NG11" || id === "NG14") [lo, hi] = [6, 10];
+  if (id === "NG12") { [lo, hi] = [3, 6]; rest = 150; }
+  if (id === "NG13") { [lo, hi] = [4, 8]; rest = 150; }
+  // Keep the movement-specific base (not the slot's generic numbers).
+  const baseLo = lo, baseHi = hi;
   if (unit === "giây") {
     if (tier > 5) {
       const base = id === "BU08" ? 45 : 30;
@@ -197,24 +209,17 @@ export function target(s: Slot, id: string, level: number, day: number) {
     // Two load cycles. Restart at lower reps after increasing resistance.
     const step = [0, 1, 2, 0, 1][tier - 6];
     const vertical = id === "XO02" || id === "XO03";
-    const base = vertical
-      ? day === 2
-        ? 3
-        : 5
-      : s.lo >= 10
-        ? 10
-        : s.lo >= 8
-          ? 8
-          : 6;
+    const base = vertical ? (day === 2 ? 3 : 5) : id === "BU15" ? 8 : baseLo;
     lo = base + step;
-    hi = lo + (vertical ? 2 : 3);
+    hi = lo + (vertical ? 2 : Math.max(2, Math.min(4, baseHi - baseLo)));
   }
   const count =
-    tier <= 2 ? 2 : s.count + (s.addAt?.filter((n) => tier >= n).length ?? 0);
+    day === 2 || tier <= 2 ? 2 : s.count + (s.addAt?.filter((n) => tier >= n).length ?? 0);
   // Start at the low end of the previous range when adding a set.
-  if (s.addAt?.includes(tier)) {
+  if (day !== 2 && s.addAt?.includes(tier)) {
     const previous = target(s, id, tier - 1, day);
     lo = Math.min(lo, previous.lo);
+    hi = Math.max(lo + 1, Math.min(hi, previous.hi));
   }
   return { lo, hi, rest, unit, count };
 }
@@ -252,7 +257,10 @@ export function ready(h: RecordDay[], d: number, i: number, e: Entry) {
         loadText(x) === loadText(e) &&
         x.ok &&
         x.sets.length === count &&
-        x.sets.every((n) => Number(n) >= hi)
+        x.sets.every((n) => Number(n) >= hi) &&
+        // Legacy logs had only a technique/reserve checkbox. When RIR is
+        // recorded, a below-target result or a recovery session cannot qualify.
+        (x.rir ?? []).every(r => !r || (r.value >= r.min && r.mode !== "light"))
       );
     })
   );
@@ -281,14 +289,11 @@ export function clockSeconds(ms: number) {
   return Math.min(999, Math.max(0, Math.floor(ms / 1000)));
 }
 
-export function difficulty(id: string, level: number) {
-  if (
-    [6, 9].includes(level) &&
-    plans.some((day) =>
-      day.some((s) => s.ids.includes(id) && s.addAt?.includes(level)),
-    )
-  )
-    return "Buổi có thêm hiệp: giữ tải cũ, bắt đầu ở mốc dưới. Chỉ tăng tải nhẹ sau khi đủ mọi hiệp, đúng kỹ thuật và còn sức.";
+export function difficulty(id: string, level: number, s?: Slot, day?: number) {
+  if (day === 2)
+    return "Toàn thân nhẹ: giữ 2 hiệp, còn sức 2–3 lần; dùng tải vừa sức, không thử biến thể khó hay kỹ năng mới.";
+  if (s?.addAt?.includes(level))
+    return "Thêm một hiệp; giữ tải và nhịp của cấp trước, bắt đầu ở mốc dưới. Không tăng tải cùng lúc.";
   const harder: Record<string, string> = {
     NG02: "Dừng 1 giây ở đáy hoặc dùng ba lô nhẹ cố định chắc.",
     XO02: "Thêm 0,5–1 kg trong ba lô chắc nếu kiểm soát tốt, hoặc dừng 1 giây ở đỉnh.",
@@ -296,6 +301,10 @@ export function difficulty(id: string, level: number) {
     NG01: "Hạ thấp điểm chống tay.",
     NG03: "Tăng nhẹ độ cao kê chân nếu vai thoải mái.",
     NG04: "Tăng nhẹ lực dây.",
+    NG11: "Hạ tay xuống điểm tựa thấp hơn hoặc giữ 1 giây ở đáy; không ép cổ tay.",
+    NG12: "Giảm rất nhẹ trợ lực của tay phụ; giữ hông cân, không thêm tạ.",
+    NG13: "Nghiêng thân thêm rất ít nếu cổ tay và vai khỏe; chân vẫn tì điểm tựa.",
+    NG14: "Giữ độ lệch vừa phải, hạ 2–3 giây và đổi bên đều.",
     XO01: "Giảm một nấc trợ lực.",
     TS01: "Dùng ít lực chân hơn.",
     LU01: "Đưa thân gần ngang hơn.",
@@ -305,6 +314,9 @@ export function difficulty(id: string, level: number) {
     BU01: "Giữ vai nhấc thêm một nhịp.",
     BU05: "Giữ gối ở đỉnh thêm một nhịp.",
     BU06: "Hạ chân chậm hơn.",
+    BU07: "Cuộn chậu chậm, giữ vai vững.",
+    BU12: "Tăng nhẹ lực dây neo ngang ngực, giữ thân không xoay.",
+    BU14: "Nâng chân chậm hơn qua vật thấp, lưng vẫn ổn định.",
     MS02: "Giữ đỉnh thêm một nhịp.",
     MS03: "Giữ mông siết 1–2 giây ở đỉnh; không ưỡn lưng để nâng cao hơn.",
     MS08: "Tăng nhẹ độ dài bước gót, chỉ trong tầm hông không tụt.",
@@ -341,7 +353,7 @@ export function difficulty(id: string, level: number) {
     "Giữ tải hiện tại, thực hiện đều từng lần.",
     "Hạ có kiểm soát trong 2 giây.",
     "Hạ trong 3 giây, không bật nảy.",
-    "Tăng độ khó một bước. " + cue,
+    "Tăng độ khó một bước, ưu tiên giảm trợ lực hoặc cải thiện kỹ thuật. " + cue,
     "Giữ tải cấp 6, thêm một lần mỗi hiệp nếu còn sức.",
     "Giữ tải cấp 6, đạt mốc trên trước khi tăng tải.",
     "Khi đạt cấp 8, tăng thêm một bước nhỏ. " + cue,
@@ -355,9 +367,16 @@ export function scheduled(p: ParkState, d: number) {
     const s = plans[d][i];
     const substitute: Record<string, string> = {
       NG02: "NG01",
+      NG03: "NG02",
       XO02: "XO01",
       VT02: "VT01",
+      TS01: "TS03",
+      DT03: "DT01",
+      MS02: "MS01",
+      MS08: "MS01",
+      BC02: "BC01",
       BU02: "BU01",
+      BU03: "BU01",
     };
     const alt = substitute[e.id];
     const id =

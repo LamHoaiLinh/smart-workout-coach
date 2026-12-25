@@ -1,3 +1,4 @@
+import ParkSkills from "./ParkSkills";
 import {reserve, logs,summary,display} from "./Rir";
 import { reminder } from "./DataTools";
 import {
@@ -352,6 +353,7 @@ export default function Calisthenic({
             aria-pressed={page === i}
             onClick={() => {
               show(i);
+              document.getElementById("app-content")?.scrollTo(0,0);
             }}
           >
             {t}
@@ -376,6 +378,9 @@ export default function Calisthenic({
                 ))}
               </div>
               <Gear rows={rows} />
+              <button className="skill-entry" onClick={() => { show(4); document.getElementById("app-content")?.scrollTo(0,0); }}>
+                <span><b>Kỹ năng Calisthenic</b><small>L-sit · Human Flag · Planche · Front Lever · Handstand · Muscle-up</small></span><b>↗</b>
+              </button>
             </>
           )}
           <section className="pHero">
@@ -395,7 +400,7 @@ export default function Calisthenic({
                   : p.maintain
                     ? "Duy trì · 2 hiệp mỗi bài, còn sức 2–3 lần"
                     : d === 2
-                      ? "Còn sức 2–3 lần · Giữ tối đa 2 hiệp kéo xà"
+                      ? "Còn sức 2–3 lần · Tối đa 2 hiệp mỗi bài"
                       : "Còn sức 1–2 lần · Tăng cấp riêng từng bài"}
             </small>
           </section>
@@ -470,6 +475,20 @@ export default function Calisthenic({
           {!active && (
             <>
               <Goals p={p} patch={patch} /> <Stats p={p} patch={patch} />
+              <details className="card">
+                <summary>Tổng quan lộ trình Level 1–10</summary>
+                <p>Level từng bài tăng riêng. Đây là số hiệp theo lịch nếu tất cả bài cùng cấp; không cần cố đạt đủ tổng số khi mệt.</p>
+                <div className="skill-audit">
+                  <table><thead><tr><th>Level</th><th>Thứ 3</th><th>Thứ 5</th><th>Thứ 7</th><th>Tuần</th></tr></thead>
+                  <tbody>{Array.from({length:10},(_,i)=>i+1).map(l=>{
+                    const counts=plans.map((day,d)=>day.reduce((n,s)=>n+target(s,s.ids[0],l,d).count,0));
+                    return <tr key={l}><td>Level {l}</td>{counts.map((n,i)=><td key={i}>{n}</td>)}<td><b>{counts.reduce((a,b)=>a+b,0)}</b></td></tr>;
+                  })}</tbody></table>
+                </div>
+                <p><b>L1–2:</b> nền tảng/trợ lực; <b>L3–5:</b> tăng số lần, kiểm soát tốc độ hoặc một hiệp; <b>L6–8:</b> tăng độ khó vừa sức, quay về mốc dưới rồi tích lũy; <b>L9–10:</b> thêm một nấc độ khó hoặc một hiệp, sau đó duy trì.</p>
+                <p><b>Thứ 5:</b> bài nâng hông bước gót (đùi sau) và Hip Thrust (mông) giúp cân bằng hai nhóm cơ, không cần gập hông một chân. Nếu đã lưu biến thể nâng hông một chân, ứng dụng giữ nguyên; bạn có thể chọn bước gót ở bài 5.</p>
+                <small>Thứ 7 luôn 2 hiệp/bài, không thêm tải chỉ vì Level cao. Kỹ năng tập 2 hiệp thay một phần bổ trợ, không tự cộng vào tổng hiệp. Nếu mệt kéo dài, giảm khối lượng, ưu tiên hồi phục.</small>
+              </details>
               <details className="card">
                 <summary>Ghi hiệp và lên cấp</summary>
                 <p>
@@ -580,11 +599,13 @@ export default function Calisthenic({
                   <select
                     aria-label={"Biến thể " + m.vi}
                     value={e.id}
-                    onChange={(v) =>
-                      replace(
-                        fresh(s, v.target.value, shared(p, v.target.value), d),
-                      )
-                    }
+                    onChange={(v) => {
+                      const id=v.target.value;
+                      if (["NG12","NG13"].includes(id) && !confirm(
+                        "Biến thể nâng cao: chỉ thử khi hít đất thường 2 × 12 đúng tư thế, còn sức, vai và cổ tay không đau. Bắt đầu với tay kê cao/trợ lực. Bạn đã đủ nền tảng?"
+                      )) return;
+                      replace(fresh(s, id, shared(p,id), d));
+                    }}
                   >
                     {retired && <option value={e.id} disabled>{m.vi} (đã ngừng)</option>}
                     {s.ids.map((id) => (
@@ -636,7 +657,7 @@ export default function Calisthenic({
                 {can && !p.maintain && (
                   <small>
                     Cấp tiếp · {target(s, e.id, e.level + 1, d).count} hiệp ·{" "}
-                    {difficulty(e.id, e.level + 1)}
+                    {difficulty(e.id, e.level + 1, s, d)}
                   </small>
                 )}
                 <small className="coachNow">
@@ -645,7 +666,7 @@ export default function Calisthenic({
                     ? "Giảm tải, còn sức 3–4 lần."
                     : e.maintain
                       ? "Giữ mức tải kiểm soát tốt, còn sức 2–3 lần."
-                      : difficulty(e.id, e.level)}
+                      : difficulty(e.id, e.level, s, d)}
                 </small>
                 <Levels id={e.id} d={d} i={i} level={e.level} />
                 {can && !pending && !p.maintain && (
@@ -860,6 +881,10 @@ export default function Calisthenic({
           ))}
         </>
       )}
+      {page === 4 && <ParkSkills value={p.skills} save={skills=>patch({skills})} day={d} quiet={p.quiet}
+        recovery={p.mode==="light"}
+        changeDay={day=>patch({day,focus:undefined,began:undefined,until:undefined})}
+        back={()=>{show(0);document.getElementById("app-content")?.scrollTo(0,0);}}/>}
       {page === 3 && <Rain p={p} patch={patch} />}
       {page === 2 && (
         <>

@@ -453,5 +453,25 @@
     "en": "Incline Bench Reverse Crunch",
     "vi": "Cuộn hông ghế dốc lên",
     "group": "Bụng và thân giữa"
+  },
+  "NG11": {
+    "en": "Diamond Push-up",
+    "vi": "Hít đất kim cương",
+    "group": "Ngực"
+  },
+  "NG12": {
+    "en": "Archer Push-up",
+    "vi": "Hít đất cung thủ",
+    "group": "Ngực"
+  },
+  "NG13": {
+    "en": "Pseudo Planche Push-up",
+    "vi": "Hít đất nghiêng người kiểu Planche",
+    "group": "Ngực"
+  },
+  "NG14": {
+    "en": "Staggered Push-up",
+    "vi": "Hít đất hai tay lệch nhau",
+    "group": "Ngực"
   }
 }

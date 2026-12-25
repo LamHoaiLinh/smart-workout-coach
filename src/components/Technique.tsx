@@ -85,7 +85,7 @@ export function Levels({
             <b>
               L{j + 1} · {a.count} × {a.lo}–{a.hi} {a.unit}
             </b>
-            <small>{difficulty(id, j + 1)}</small>
+            <small>{difficulty(id, j + 1, plans[d][i], d)}</small>
           </div>
         );
       })}
